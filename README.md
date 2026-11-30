@@ -40,7 +40,7 @@ Officials who can't drag, or would rather not, can do everything from the keyboa
 
 | Key | What it does |
 |---|---|
-| **Tab** | Move focus onto the board. A teal outline shows it's active. |
+| **Tab** | Move focus onto the board. A black-and-white outline shows it's active. |
 | **]** or **N** / **[** or **P** | Select the next / previous magnet: officials (Lead, Center, Trail), then Home players, Visitor players, coaches, the ball and text boxes. |
 | **Arrow keys** | Move the selected magnet or text box 1 ft in that direction on screen, even when the court is flipped or turned. |
 | **Shift + arrow** / **Alt + arrow** | Move 5 ft / move ¼ ft. |
@@ -57,16 +57,11 @@ A burst of arrow presses on one magnet undoes as a single step. Screen readers a
 
 ## Design system
 
-The look of the app is defined in [`design-system/magnetic-pregame-board/MASTER.md`](design-system/magnetic-pregame-board/MASTER.md). It was generated with the [ui-ux-pro-max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) skill and then adapted for this app. It covers:
+The app is styled as **the magnetic board on a locker-room wall**: a white melamine board in a brushed-aluminum frame, with the controls in a marker tray under it. The interface itself is black, white and metal, like a referee's shirt, so the only color on screen is the coverage diagram.
 
-- **Style:** Flat Design. The controls are flat, and only the magnets have depth.
-- **Colors:** exact hex codes for the interface (light and dark), the court, and the PCA, team and marker colors.
-- **Typography:** Barlow Condensed for headings and Atkinson Hyperlegible Next for body text, numbers and anything 14px or smaller.
-- **Layout:** the spacing scale, corner radii, and minimum touch-target sizes.
-- **Components:** button and panel styles, plus the color rules that keep coverage colors readable.
-- **Anti-patterns:** a list of things to avoid in this type of app.
-
-`tokens.css` beside it holds the same values as CSS variables. The skill's unedited output is kept as `generated-baseline.md` for reference.
+- [`DESIGN-PLAN.md`](design-system/magnetic-pregame-board/DESIGN-PLAN.md) is the plan, written with the [frontend-design](https://github.com/anthropics/skills/tree/main/skills/frontend-design) skill before any code changed. It includes the review of which first ideas were too generic.
+- [`MASTER.md`](design-system/magnetic-pregame-board/MASTER.md) holds the rules: palette, typography (Big Shoulders for headings, Atkinson Hyperlegible Next for every control and number), spacing, components, accessibility and anti-patterns.
+- `tokens.css` has the same values as CSS variables. `generated-baseline.md` keeps the earlier ui-ux-pro-max output for reference.
 
 ## Files
 
@@ -76,7 +71,7 @@ The look of the app is defined in [`design-system/magnetic-pregame-board/MASTER.
 | `favicon.svg` | The striped referee icon shown in the browser tab. |
 | `apple-touch-icon.png` | The icon used when someone adds the board to a phone or tablet home screen. |
 
-The only outside request is for two Google Fonts: **Barlow Condensed** for headings and **Atkinson Hyperlegible Next** for everything else, including every number. If those fonts can't load, the board falls back to the device's system fonts.
+The only outside request is for two Google Fonts: **Big Shoulders** for headings and **Atkinson Hyperlegible Next** for everything else, including every number. If those fonts can't load, the board falls back to the device's system fonts.
 
 ## Running it locally
 

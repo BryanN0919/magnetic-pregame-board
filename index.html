@@ -11,137 +11,131 @@
 <title>Pregame Board</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700&family=Barlow+Condensed:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700&family=Big+Shoulders:wght@700;800&display=swap">
 <style>
-/* Design system: design-system/magnetic-pregame-board/MASTER.md (Flat Design, tool variant).
-   Layout: one-screen tool. Header, wrapping control rail, then the board fills what's left. */
+/* Design: design-system/magnetic-pregame-board/DESIGN-PLAN.md + MASTER.md
+   "The board on the locker-room wall": a title strip, a melamine board in a brushed-aluminum frame,
+   and the controls in the marker tray beneath it. The chrome has no hue; colour belongs to the coverage. */
 :root{
-  /* interface: light */
-  --bg:#EDF1F1; --surface:#FFFFFF; --surface-2:#F3F6F6; --border:#C9D3D3; --border-strong:#8A9A9C;
-  --ink:#0E1A1C; --muted:#4A5A5D;
-  --primary:#0F766E; --primary-hover:#115E59; --on-primary:#FFFFFF; --ring:#0F766E; --danger:#B42318;
-  --stage:#2E3A40; --stage-rim:#7F8E93;
+  /* palette */
+  --stripe:#000000;      /* Stripe Black: primary action, "on" state, focus */
+  --melamine:#FBFBF8;    /* Melamine: the board and the controls that sit on it */
+  --alu:#B9C0C6;         /* Brushed Aluminum: frame + tray */
+  --wall:#D6DCDF;        /* Block Wall: page */
+  --graphite:#3B4247;    /* Graphite: secondary text */
+
+  /* roles (light) */
+  --ink:var(--stripe); --ink-2:var(--graphite); --surface:var(--melamine);
+  --edge:#737C83;                       /* control outline, 4.2:1 on melamine */
+  --on:var(--stripe); --on-text:#FFFFFF; --ring:var(--stripe);
+  --alu-hi:#E3E7EA; --alu-lo:#A9B1B8; --tray-lip:#8E979E; --tray-text:#22282C;
+  --board:#FBFBF8;                       /* the board never changes with theme */
 
   /* type */
-  --font-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --font-display:"Big Shoulders","Big Shoulders Display","Arial Narrow",Arial,sans-serif;
   --font-body:"Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --font-data:var(--font-body); /* numbers + small text: always Atkinson, tabular figures */
-  --text-xs:12px; --text-sm:14px; --text-md:16px; --text-lg:20px; --text-xl:24px;
+  --t-12:12px; --t-14:14px; --t-16:16px; --t-20:20px; --t-25:25px; --t-31:31px;
 
-  /* spacing (4px base, density 7) */
-  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:24px; --space-6:32px; --space-7:48px;
-
-  /* shape */
-  --radius-sm:6px; --radius-md:8px; --radius-lg:12px;
-  --shadow-float:0 8px 24px rgba(0,0,0,.25);
-  --target:40px; --swatch:28px;
-  --dur:150ms;
+  /* space + shape */
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px;
+  --r-btn:6px; --r-seg:4px; --r-frame:14px; --r-tray:12px;
+  --target:40px; --swatch:28px; --dur:120ms;
 }
 @media (pointer:coarse){ :root{ --target:44px; --swatch:36px; } }
 @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){
-  --bg:#0A1113; --surface:#121C1F; --surface-2:#1A262A; --border:#2C3C40; --border-strong:#4A5E63;
-  --ink:#E5EEEE; --muted:#9DB0B2;
-  --primary:#2DD4BF; --primary-hover:#5EEAD4; --on-primary:#042F2E; --ring:#5EEAD4; --danger:#F97066;
-  --stage-rim:#56666B; color-scheme:dark } }
+  --wall:#1C2023; --ink:#F4F6F7; --ink-2:#B7C0C6; --surface:#2A2F33; --edge:#7D878E;
+  --on:#FFFFFF; --on-text:#000000; --ring:#FFFFFF;
+  --alu-hi:#5A636A; --alu-lo:#2F353A; --alu:#40474D; --tray-lip:#1E2225; --tray-text:#E7EBEE; color-scheme:dark } }
 :root[data-theme="dark"]{
-  --bg:#0A1113; --surface:#121C1F; --surface-2:#1A262A; --border:#2C3C40; --border-strong:#4A5E63;
-  --ink:#E5EEEE; --muted:#9DB0B2;
-  --primary:#2DD4BF; --primary-hover:#5EEAD4; --on-primary:#042F2E; --ring:#5EEAD4; --danger:#F97066;
-  --stage-rim:#56666B; color-scheme:dark }
+  --wall:#1C2023; --ink:#F4F6F7; --ink-2:#B7C0C6; --surface:#2A2F33; --edge:#7D878E;
+  --on:#FFFFFF; --on-text:#000000; --ring:#FFFFFF;
+  --alu-hi:#5A636A; --alu-lo:#2F353A; --alu:#40474D; --tray-lip:#1E2225; --tray-text:#E7EBEE; color-scheme:dark }
 @media (prefers-reduced-motion:reduce){ :root{ --dur:0ms; } }
 
-/* data / board colors: fixed in every theme and in saved images */
-:root{
-  --court:#FBFAF5; --oob:#E4E8EC; --paint:#DFE8F3; --line:#1B2733; --rim:#D9480F;
-  --pca-lead:#D98200; --pca-lead-label:#9A5800;
-  --pca-trail:#2563EB; --pca-trail-label:#1D4ED8;
-  --pca-center:#15913F; --pca-center-label:#0F6E2F;
-  --team-home:#FFFFFF; --team-home-rim:#1B2733;
-  --team-visitor:#7D1D2C; --team-visitor-rim:#3E0B14;
-  --ball:#E8711C; --select:#FFD43B;
-  --marker-red:#D62828; --marker-blue:#1D4ED8; --marker-black:#111111;
-}
-
 html,body{height:100%}
-body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:var(--text-sm);line-height:1.4;overflow:hidden;
+body{background:var(--wall);color:var(--ink);font-family:var(--font-body);font-size:var(--t-14);line-height:1.4;overflow:hidden;
   font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
 button,select,input,textarea{font-family:var(--font-body)}
-.app{height:100%;display:grid;grid-template-rows:auto auto 1fr;
-  padding-left:max(var(--space-4),env(safe-area-inset-left,0px));padding-right:max(var(--space-4),env(safe-area-inset-right,0px));
-  padding-block:var(--space-3);gap:var(--space-3);box-sizing:border-box}
+.app{height:100%;display:grid;grid-template-rows:auto 1fr;gap:var(--s3);box-sizing:border-box;
+  padding-left:max(var(--s4),env(safe-area-inset-left,0px));padding-right:max(var(--s4),env(safe-area-inset-right,0px));padding-block:var(--s3)}
 
-/* header */
-header{display:flex;align-items:center;gap:var(--space-2) var(--space-3);flex-wrap:wrap}
-.mark{font-family:var(--font-display);font-weight:700;font-size:var(--text-xl);letter-spacing:.02em;text-transform:uppercase;line-height:1;display:flex;align-items:center;gap:var(--space-2);white-space:nowrap;color:var(--ink)}
-.stripes{width:18px;height:24px;border-radius:4px;background:repeating-linear-gradient(90deg,#111 0 4px,#fff 4px 8px);border:1.5px solid #111;flex:none}
-.title-in{flex:1 1 200px;min-width:0;font-size:var(--text-md);color:var(--ink);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:0 var(--space-3);min-height:var(--target);box-sizing:border-box;transition:border-color var(--dur) ease}
-.title-in::placeholder{color:var(--muted);opacity:1}
-.title-in:hover{border-color:var(--border-strong)}
-.save{font-family:var(--font-display);font-weight:700;font-size:var(--text-lg);letter-spacing:.04em;text-transform:uppercase;line-height:1;background:var(--primary);color:var(--on-primary);border:0;border-radius:var(--radius-md);padding:0 18px;min-height:var(--target);cursor:pointer;transition:background-color var(--dur) ease}
-.save:hover{background:var(--primary-hover)}
+/* title strip: a name plate on the wall, left aligned, actions to the right */
+header{display:flex;align-items:center;gap:var(--s2) var(--s3);flex-wrap:wrap}
+.mark{font-family:var(--font-display);font-weight:800;font-size:var(--t-31);line-height:.9;letter-spacing:.005em;display:flex;align-items:center;gap:var(--s2);white-space:nowrap;color:var(--ink)}
+.stripes{width:20px;height:28px;border-radius:3px;background:repeating-linear-gradient(90deg,#000 0 4px,#fff 4px 8px);box-shadow:0 0 0 1.5px #000;flex:none}
+.title-in{flex:1 1 220px;min-width:0;font-size:var(--t-16);color:var(--ink);background:var(--surface);border:1px solid var(--edge);border-radius:var(--r-btn);padding:0 var(--s3);min-height:var(--target);box-sizing:border-box}
+.title-in::placeholder{color:var(--ink-2);opacity:1}
+.save{font-family:var(--font-display);font-weight:800;font-size:var(--t-20);letter-spacing:.02em;line-height:1;background:var(--on);color:var(--on-text);border:0;border-radius:var(--r-btn);padding:0 20px;min-height:var(--target);cursor:pointer}
+.save:hover{background:#2B2F33} :root[data-theme="dark"] .save:hover{background:#D9DEE2}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .save:hover{background:#D9DEE2} }
 
-/* toolbar panel (flat: border, no shadow) */
-.toolbar{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-4);align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:var(--space-3)}
-.grp{display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap}
-.lbl{font-family:var(--font-body);font-weight:700;font-size:var(--text-xs);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+/* the board unit: frame on top, tray hanging under it */
+.unit{display:grid;grid-template-rows:1fr auto;min-height:0}
+.frame{min-height:0;display:grid;padding:10px;border-radius:var(--r-frame);
+  background:linear-gradient(180deg,var(--alu-hi),var(--alu-lo));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.25)}
+.stage{position:relative;min-height:0;min-width:0;border-radius:3px;overflow:hidden;background:var(--board);box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:default}
+canvas:focus{outline:none}
+canvas:focus-visible{outline:3px solid #000;outline-offset:-3px;box-shadow:inset 0 0 0 6px #fff}
 
-/* buttons */
-.seg{display:inline-flex;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-md);padding:3px;gap:2px}
-.seg button,.btn{font-size:var(--text-sm);font-weight:500;line-height:1;color:var(--ink);background:transparent;border:0;border-radius:var(--radius-sm);padding:0 var(--space-3);cursor:pointer;min-height:calc(var(--target) - 8px);white-space:nowrap;transition:background-color var(--dur) ease,border-color var(--dur) ease,color var(--dur) ease}
-.seg button:hover{background:var(--bg)}
-.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
-.btn{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-md);min-height:var(--target)}
-.btn:hover:not(:disabled){border-color:var(--border-strong)}
-.btn[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+/* marker tray: aluminium lip, controls ride in it */
+.toolbar{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s5);align-items:center;color:var(--tray-text);
+  margin:0 var(--s3);padding:var(--s3) var(--s3) var(--s3);border-radius:0 0 var(--r-tray) var(--r-tray);
+  background:linear-gradient(180deg,var(--tray-lip) 0,var(--alu-hi) 5px,var(--alu) 100%);
+  box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.grp{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap}
+.lbl{font-family:var(--font-body);font-weight:700;font-size:var(--t-14);color:var(--tray-text)}
+
+/* controls: flat melamine pieces; black means "on" */
+.seg{display:inline-flex;background:var(--surface);border:1px solid var(--edge);border-radius:var(--r-btn);padding:2px;gap:2px}
+.seg button,.btn{font-size:var(--t-14);font-weight:500;line-height:1;color:var(--ink);background:transparent;border:0;border-radius:var(--r-seg);padding:0 var(--s3);cursor:pointer;min-height:calc(var(--target) - 6px);white-space:nowrap;transition:background-color var(--dur) ease,color var(--dur) ease,border-color var(--dur) ease}
+.seg button:hover:not([aria-pressed="true"]){background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.seg button[aria-pressed="true"]{background:var(--on);color:var(--on-text);font-weight:700}
+.btn{background:var(--surface);border:1px solid var(--edge);border-radius:var(--r-btn);min-height:var(--target)}
+.btn:hover:not(:disabled){border-color:var(--ink)}
+.btn[aria-pressed="true"]{background:var(--on);color:var(--on-text);border-color:var(--on);font-weight:700}
 .btn:disabled,.seg button:disabled{opacity:.45;cursor:default}
 .undo{font-weight:700}
 :focus-visible{outline:2px solid var(--ring);outline-offset:2px}
 .title-in:focus-visible,.lab-in:focus-visible,.cnt select:focus-visible{outline-offset:1px}
 
-/* context rows (official vision, text box) */
-.fov-grp{border-top:1px dashed var(--border);padding-top:var(--space-2);flex-basis:100%}
-.fsw-row{display:inline-flex;gap:var(--space-2)}
-.tsw{width:var(--swatch);height:var(--swatch);border-radius:var(--radius-sm);border:2px solid var(--border-strong);cursor:pointer;padding:0}
-.tsw[aria-pressed="true"],.fsw[aria-pressed="true"],.sw[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--surface) inset}
-.txt-ed{position:absolute;margin:0;padding:0;border:0;outline:none;background:transparent;resize:none;overflow:hidden;font-family:var(--font-body);font-weight:700;caret-color:#0F766E;z-index:2;overflow-wrap:break-word;word-break:break-word}
-.txt-ed::placeholder{color:#6B7A7D}
-.fsw{width:var(--swatch);height:var(--swatch);border-radius:var(--radius-sm);border:2px solid transparent;cursor:pointer;padding:0}
+/* context rows sit closest to the board, at the top of the tray */
+.fov-grp{flex-basis:100%;padding-bottom:var(--s2);border-bottom:1px dashed color-mix(in srgb,var(--tray-text) 40%,transparent)}
+.fsw-row{display:inline-flex;gap:var(--s2)}
+.fsw,.tsw{width:var(--swatch);height:var(--swatch);border-radius:50%;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--edge);cursor:pointer;padding:0}
+.sw{width:var(--swatch);height:var(--swatch);border-radius:50%;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--edge);cursor:pointer;padding:0}
+.tsw[aria-pressed="true"],.fsw[aria-pressed="true"],.sw[aria-pressed="true"]{box-shadow:0 0 0 2px var(--on)}
+.txt-ed{position:absolute;margin:0;padding:0;border:0;outline:none;background:transparent;resize:none;overflow:hidden;font-family:var(--font-body);font-weight:700;caret-color:#000;z-index:2;overflow-wrap:break-word;word-break:break-word}
+.txt-ed::placeholder{color:#5E676D}
 .fov-grp.off .fsw,.fov-grp.off .rng,.fov-grp.off #fovAim{opacity:.4;pointer-events:none}
-.rng{display:inline-flex;align-items:center;gap:var(--space-2);font-size:var(--text-sm);background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-md);padding:0 var(--space-3);min-height:var(--target)}
-.rng input{width:110px;accent-color:var(--primary);cursor:pointer}
-.rng output{font-family:var(--font-data);font-weight:700;font-size:var(--text-sm);min-width:44px;font-variant-numeric:tabular-nums}
-
-/* field chips (count / font-size selects) */
-.cnt{display:inline-flex;align-items:center;gap:var(--space-2);font-size:var(--text-sm);background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-md);padding:0 4px 0 var(--space-3);min-height:var(--target)}
-.cnt select{font-family:var(--font-data);font-weight:700;font-size:var(--text-md);font-variant-numeric:tabular-nums;color:var(--ink);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:0 4px;min-height:calc(var(--target) - 10px);cursor:pointer}
+.rng{display:inline-flex;align-items:center;gap:var(--s2);font-size:var(--t-14);color:var(--ink);background:var(--surface);border:1px solid var(--edge);border-radius:var(--r-btn);padding:0 var(--s3);min-height:var(--target)}
+.rng input{width:110px;accent-color:var(--on);cursor:pointer}
+.rng output{font-weight:700;font-size:var(--t-14);min-width:44px;font-variant-numeric:tabular-nums}
+.cnt{display:inline-flex;align-items:center;gap:var(--s2);font-size:var(--t-14);color:var(--ink);background:var(--surface);border:1px solid var(--edge);border-radius:var(--r-btn);padding:0 4px 0 var(--s3);min-height:var(--target)}
+.cnt select{font-weight:700;font-size:var(--t-16);font-variant-numeric:tabular-nums;color:var(--ink);background:var(--surface);border:1px solid var(--edge);border-radius:var(--r-seg);padding:0 4px;min-height:calc(var(--target) - 10px);cursor:pointer}
 .dot{width:12px;height:12px;border-radius:50%;border:1.5px solid #1b2733;flex:none}.dot.coach{border-radius:3px;background:linear-gradient(90deg,#fff 50%,#7d1d2c 50%)}.dot.home{background:#fff}.dot.vis{background:#7d1d2c;border-color:#3e0b14}
-.sw{width:var(--swatch);height:var(--swatch);border-radius:50%;border:2px solid var(--border-strong);cursor:pointer;padding:0}
-.lab-in{width:60px;font-family:var(--font-data);font-weight:700;font-size:var(--text-md);font-variant-numeric:tabular-nums;text-align:center;color:var(--ink);background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-md);min-height:var(--target);box-sizing:border-box;padding:0 4px}
-.lab-in:disabled{opacity:.45}
-.lab-in::placeholder{color:var(--muted)}
+.lab-in{width:60px;font-weight:700;font-size:var(--t-16);font-variant-numeric:tabular-nums;text-align:center;color:var(--ink);background:var(--surface);border:1px solid var(--edge);border-radius:var(--r-btn);min-height:var(--target);box-sizing:border-box;padding:0 4px}
+.lab-in:disabled{opacity:.5}
+.lab-in::placeholder{color:var(--ink-2)}
 
-/* the board */
-.stage{position:relative;min-height:0;min-width:0;border-radius:var(--radius-lg);overflow:hidden;background:var(--stage);border:6px solid var(--stage-rim)}
-canvas{display:block;width:100%;height:100%;touch-action:none;cursor:default}
-canvas:focus{outline:none}
-canvas:focus-visible{outline:3px solid var(--ring);outline-offset:-3px}
+/* hint: a small graphite note in the board's corner */
+.hint{position:absolute;left:var(--s2);bottom:var(--s2);max-width:calc(100% - 16px);font-size:var(--t-12);font-weight:500;line-height:1.35;color:#FFFFFF;background:rgba(0,0,0,.78);padding:5px var(--s2);border-radius:var(--r-seg);pointer-events:none}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.hint{position:absolute;left:var(--space-2);bottom:var(--space-2);max-width:calc(100% - 16px);font-size:var(--text-xs);font-weight:500;line-height:1.35;color:#F1F5F5;background:rgba(14,26,28,.82);padding:4px var(--space-2);border-radius:var(--radius-sm);pointer-events:none}
 
-/* floating layers (the only shadows in the chrome) */
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--surface);padding:10px var(--space-4);border-radius:var(--radius-md);font-size:var(--text-sm);font-weight:500;box-shadow:var(--shadow-float);z-index:20}
-.modal{position:fixed;inset:0;background:rgba(6,10,12,.72);display:flex;align-items:center;justify-content:center;z-index:30;padding:20px max(var(--space-4),env(safe-area-inset-right,0px)) 20px max(var(--space-4),env(safe-area-inset-left,0px))}
-.modal .card{background:var(--surface);border-radius:var(--radius-lg);padding:var(--space-5);max-width:min(900px,100%);max-height:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:var(--space-3);box-shadow:var(--shadow-float)}
-.modal img{max-height:65vh;object-fit:contain;border-radius:var(--radius-sm);border:1px solid var(--border)}
-.modal p{margin:0;font-size:var(--text-sm);color:var(--muted)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top,0px));background:#000;color:#fff;padding:10px var(--s4);border-radius:var(--r-btn);font-size:var(--t-14);font-weight:700;z-index:20}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;z-index:30;padding:20px max(var(--s4),env(safe-area-inset-right,0px)) 20px max(var(--s4),env(safe-area-inset-left,0px))}
+.modal .card{background:var(--surface);color:var(--ink);border-radius:var(--r-tray);padding:var(--s5);max-width:min(900px,100%);max-height:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:var(--s3)}
+.modal img{max-height:65vh;object-fit:contain;border-radius:var(--r-seg);border:1px solid var(--edge)}
+.modal p{margin:0;font-size:var(--t-14);color:var(--ink-2)}
 
 @media (max-width:560px){
   .lbl{display:none}.mark span{display:none}
-  /* the board stays the hero on phones: the control rail scrolls inside its own panel */
-  .toolbar{gap:var(--space-2);padding:var(--space-2);max-height:min(34vh,260px);overflow-y:auto;overscroll-behavior:contain;align-content:flex-start;
-    scrollbar-width:thin;scrollbar-color:var(--border-strong) transparent}
+  .frame{padding:6px;border-radius:10px}
+  /* the board keeps most of the height; the tray scrolls within itself */
+  .toolbar{margin:0 var(--s2);padding:var(--s2);gap:var(--s2);max-height:min(36vh,280px);overflow-y:auto;overscroll-behavior:contain;align-content:flex-start;
+    scrollbar-width:thin;scrollbar-color:var(--edge) transparent}
   .seg button,.btn{padding:0 10px}
-  .save{font-size:18px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -156,71 +150,74 @@ canvas:focus-visible{outline:3px solid var(--ring);outline-offset:-3px}
     <button id="saveBtn" class="save">Save image</button>
   </header>
 
-  <div class="toolbar" role="toolbar" aria-label="Board controls">
-    <div class="grp"><span class="lbl">Court</span>
-      <div class="seg"><button id="cHalf" aria-pressed="true">Half</button><button id="cFull" aria-pressed="false">Full</button></div>
-      <button id="tableBtn" class="btn" aria-pressed="false" title="Show the scorer's table and team benches along the top sideline (full court)">Table &amp; benches</button>
-      <button id="benchSwap" class="btn" title="Switch which side the Home and Visitor benches are on">Swap benches ⇆</button>
-      <div class="seg" role="group" aria-label="Court direction"><button id="oAuto" aria-pressed="true" title="Fit the court to the screen">Auto</button><button id="oSide" aria-pressed="false" title="Court runs left to right">Sideways</button><button id="oUp" aria-pressed="false" title="Court runs top to bottom">Upright</button></div>
-      <button id="flipX" class="btn" aria-pressed="false" title="Mirror the court left to right">Flip ⇆</button>
-      <button id="flipY" class="btn" aria-pressed="false" title="Mirror the court top to bottom">Flip ⇅</button></div>
-    <div class="grp"><span class="lbl">Crew</span>
-      <div class="seg"><button id="crew2" aria-pressed="false">2-person</button><button id="crew3" aria-pressed="true">3-person</button></div>
-      <div class="seg" role="group" aria-label="Official labels"><button id="lblPos" aria-pressed="true" title="Label officials by position: Lead, Center, Trail">L/C/T</button><button id="lblCrew" aria-pressed="false" title="Label officials by crew title: Referee, Umpires">R/U1/U2</button></div></div>
-    <div class="grp"><span class="lbl">PCA</span>
-      <button id="pcaBtn" class="btn" aria-pressed="true">PCA overlay</button>
-      <button id="flipSide" class="btn" title="Move the Lead to the other side of the lane">Lead side ⇆</button>
-      <button id="flipEnd" class="btn" title="Put the overlay at the other basket">Switch end</button>
-      <button id="snapCrew" class="btn" title="Place officials in their PCA starting spots">Set officials</button>
-      <button id="fovAll" class="btn" aria-pressed="false" title="Show or hide every official's field of vision">Vision cones</button></div>
-    <div class="grp fov-grp" id="fovGrp" hidden><span class="lbl" id="fovName">Official</span>
-      <span class="cnt" style="padding-right:2px">Title <span class="seg" role="group" aria-label="Crew title for this official" style="padding:1px"><button id="ttR">R</button><button id="ttU1">U1</button><button id="ttU2">U2</button></span></span>
-      <button id="fovBtn" class="btn" aria-pressed="false">Field of vision</button>
-      <span class="fsw-row" role="group" aria-label="Cone color">
-        <button class="fsw" data-c="#2f9e44" style="background:#2f9e44" aria-label="Green"></button>
-        <button class="fsw" data-c="#e03131" style="background:#e03131" aria-label="Red"></button>
-        <button class="fsw" data-c="#1c7ed6" style="background:#1c7ed6" aria-label="Blue"></button>
-        <button class="fsw" data-c="#f08c00" style="background:#f08c00" aria-label="Orange"></button>
-        <button class="fsw" data-c="#7048e8" style="background:#7048e8" aria-label="Purple"></button>
-        <button class="fsw" data-c="#495057" style="background:#495057" aria-label="Gray"></button></span>
-      <label class="rng" for="fovW">Width <input type="range" id="fovW" min="10" max="180" step="5"><output id="fovWv">60°</output></label>
-      <label class="rng" for="fovL">Length <input type="range" id="fovL" min="4" max="60" step="1"><output id="fovLv">18 ft</output></label>
-      <button id="fovAim" class="btn" title="Point the cone at the basket">Aim at basket</button></div>
-    <div class="grp fov-grp" id="txtGrp" hidden><span class="lbl">Text box</span>
-      <label class="cnt" for="txtSize">Font size <select id="txtSize"></select></label>
-      <span class="fsw-row" role="group" aria-label="Text color">
-        <button class="tsw" data-c="#111111" style="background:#111111" aria-label="Black text"></button>
-        <button class="tsw" data-c="#d62828" style="background:#d62828" aria-label="Red text"></button>
-        <button class="tsw" data-c="#1d4ed8" style="background:#1d4ed8" aria-label="Blue text"></button>
-        <button class="tsw" data-c="#2f9e44" style="background:#2f9e44" aria-label="Green text"></button>
-        <button class="tsw" data-c="#ffffff" style="background:#ffffff" aria-label="White text"></button></span>
-      <button id="txtWrap" class="btn" aria-pressed="true" title="On: words wrap to the box width. Off: each line stays on one line and the box fits it.">Word wrap</button>
-      <div class="seg" role="group" aria-label="Text alignment"><button id="alL" aria-pressed="true" title="Align left">⬅ Left</button><button id="alC" aria-pressed="false" title="Center">Center</button><button id="alR" aria-pressed="false" title="Align right">Right ➡</button></div>
-      <button id="txtBg" class="btn" aria-pressed="true" title="Show a backing box behind the words">Background</button>
-      <button id="txtDel" class="btn">Delete text</button></div>
-    <div class="grp"><span class="lbl">Players</span>
-      <label class="cnt" for="homeN"><span class="dot home"></span>Home <select id="homeN"></select></label>
-      <label class="cnt" for="visN"><span class="dot vis"></span>Visitor <select id="visN"></select></label>
-      <label class="cnt" for="coachN"><span class="dot coach"></span>Coaches <select id="coachN"><option value="0">0</option><option value="1">1</option><option value="2">2</option></select></label>
-      <button id="ballBtn" class="btn" aria-pressed="true">Ball</button></div>
-    <div class="grp"><span class="lbl">Tool</span>
-      <button id="addText" class="btn" title="Add a text box to the board">+ Text</button>
-      <div class="seg"><button id="tMove" aria-pressed="true">Move</button><button id="tPen" aria-pressed="false">Pen</button><button id="tArrow" aria-pressed="false">Arrow</button><button id="tErase" aria-pressed="false">Eraser</button></div>
-      <button class="sw" data-c="#d62828" style="background:#d62828" aria-label="Red marker" aria-pressed="true"></button>
-      <button class="sw" data-c="#1d4ed8" style="background:#1d4ed8" aria-label="Blue marker" aria-pressed="false"></button>
-      <button class="sw" data-c="#111111" style="background:#111111" aria-label="Black marker" aria-pressed="false"></button></div>
-    <div class="grp"><span class="lbl">Edit</span>
-      <button id="clearInk" class="btn">Erase ink</button>
-      <button id="resetBtn" class="btn">Reset</button>
-      <label class="lbl" for="magLabel" style="margin-left:4px">Label</label>
-      <input id="magLabel" class="lab-in" maxlength="3" disabled aria-label="Label for selected player" placeholder="–"></div>
-  </div>
-
-  <div class="stage" id="stage">
-    <canvas id="board" tabindex="0" role="application" aria-roledescription="magnetic board" aria-label="Court board. Press ] or [ to pick a magnet, then use the arrow keys to move it. Hold Shift for bigger steps, Alt for smaller steps." aria-describedby="hint"></canvas>
-    <textarea id="txtEd" class="txt-ed" hidden spellcheck="true" placeholder="Type your note" aria-label="Text box"></textarea>
-    <div id="sr" class="sr-only" aria-live="polite" aria-atomic="true"></div>
-    <div class="hint" id="hint">Drag magnets · tap a player to relabel</div>
+  <div class="unit">
+    <div class="frame">
+      <div class="stage" id="stage">
+        <canvas id="board" tabindex="0" role="application" aria-roledescription="magnetic board" aria-label="Court board. Press ] or [ to pick a magnet, then use the arrow keys to move it. Hold Shift for bigger steps, Alt for smaller steps." aria-describedby="hint"></canvas>
+        <textarea id="txtEd" class="txt-ed" hidden spellcheck="true" placeholder="Type your note" aria-label="Text box"></textarea>
+        <div id="sr" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+        <div class="hint" id="hint">Drag a magnet to move it. Tap a player to rename it.</div>
+      </div>
+    </div>
+    <div class="toolbar tray" role="toolbar" aria-label="Board controls">
+      <div class="grp fov-grp" id="fovGrp" hidden><span class="lbl" id="fovName">Official</span>
+        <span class="cnt" style="padding-right:2px">Title <span class="seg" role="group" aria-label="Crew title for this official" style="padding:1px"><button id="ttR">R</button><button id="ttU1">U1</button><button id="ttU2">U2</button></span></span>
+        <button id="fovBtn" class="btn" aria-pressed="false">Field of vision</button>
+        <span class="fsw-row" role="group" aria-label="Cone color">
+          <button class="fsw" data-c="#2f9e44" style="background:#2f9e44" aria-label="Green"></button>
+          <button class="fsw" data-c="#e03131" style="background:#e03131" aria-label="Red"></button>
+          <button class="fsw" data-c="#1c7ed6" style="background:#1c7ed6" aria-label="Blue"></button>
+          <button class="fsw" data-c="#f08c00" style="background:#f08c00" aria-label="Orange"></button>
+          <button class="fsw" data-c="#7048e8" style="background:#7048e8" aria-label="Purple"></button>
+          <button class="fsw" data-c="#495057" style="background:#495057" aria-label="Gray"></button></span>
+        <label class="rng" for="fovW">Width <input type="range" id="fovW" min="10" max="180" step="5"><output id="fovWv">60°</output></label>
+        <label class="rng" for="fovL">Length <input type="range" id="fovL" min="4" max="60" step="1"><output id="fovLv">18 ft</output></label>
+        <button id="fovAim" class="btn" title="Point the cone at the basket">Aim at basket</button></div>
+      <div class="grp fov-grp" id="txtGrp" hidden><span class="lbl">Text box</span>
+        <label class="cnt" for="txtSize">Font size <select id="txtSize"></select></label>
+        <span class="fsw-row" role="group" aria-label="Text color">
+          <button class="tsw" data-c="#111111" style="background:#111111" aria-label="Black text"></button>
+          <button class="tsw" data-c="#d62828" style="background:#d62828" aria-label="Red text"></button>
+          <button class="tsw" data-c="#1d4ed8" style="background:#1d4ed8" aria-label="Blue text"></button>
+          <button class="tsw" data-c="#2f9e44" style="background:#2f9e44" aria-label="Green text"></button>
+          <button class="tsw" data-c="#ffffff" style="background:#ffffff" aria-label="White text"></button></span>
+        <button id="txtWrap" class="btn" aria-pressed="true" title="On: words wrap to the box width. Off: each line stays on one line and the box fits it.">Word wrap</button>
+        <div class="seg" role="group" aria-label="Text alignment"><button id="alL" aria-pressed="true" title="Align left">Left</button><button id="alC" aria-pressed="false" title="Center">Center</button><button id="alR" aria-pressed="false" title="Align right">Right</button></div>
+        <button id="txtBg" class="btn" aria-pressed="true" title="Show a backing box behind the words">Background</button>
+        <button id="txtDel" class="btn">Delete text</button></div>
+      <div class="grp"><span class="lbl">Tools</span>
+        <button id="addText" class="btn" title="Add a text box to the board">+ Text</button>
+        <div class="seg"><button id="tMove" aria-pressed="true">Move</button><button id="tPen" aria-pressed="false">Pen</button><button id="tArrow" aria-pressed="false">Arrow</button><button id="tErase" aria-pressed="false">Eraser</button></div>
+        <button class="sw" data-c="#d62828" style="background:#d62828" aria-label="Red marker" aria-pressed="true"></button>
+        <button class="sw" data-c="#1d4ed8" style="background:#1d4ed8" aria-label="Blue marker" aria-pressed="false"></button>
+        <button class="sw" data-c="#111111" style="background:#111111" aria-label="Black marker" aria-pressed="false"></button></div>
+      <div class="grp"><span class="lbl">Edit</span>
+        <button id="clearInk" class="btn">Erase ink</button>
+        <button id="resetBtn" class="btn">Reset</button>
+        <label class="lbl" for="magLabel" style="margin-left:4px">Label</label>
+        <input id="magLabel" class="lab-in" maxlength="3" disabled aria-label="Label for selected player" placeholder="–"></div>
+      <div class="grp"><span class="lbl">Court</span>
+        <div class="seg"><button id="cHalf" aria-pressed="true">Half</button><button id="cFull" aria-pressed="false">Full</button></div>
+        <button id="tableBtn" class="btn" aria-pressed="false" title="Show the scorer's table and team benches along the top sideline (full court)">Table &amp; benches</button>
+        <button id="benchSwap" class="btn" title="Switch which side the Home and Visitor benches are on">Swap benches ⇆</button>
+        <div class="seg" role="group" aria-label="Court direction"><button id="oAuto" aria-pressed="true" title="Fit the court to the screen">Auto</button><button id="oSide" aria-pressed="false" title="Court runs left to right">Sideways</button><button id="oUp" aria-pressed="false" title="Court runs top to bottom">Upright</button></div>
+        <button id="flipX" class="btn" aria-pressed="false" title="Mirror the court left to right">Flip ⇆</button>
+        <button id="flipY" class="btn" aria-pressed="false" title="Mirror the court top to bottom">Flip ⇅</button></div>
+      <div class="grp"><span class="lbl">Crew</span>
+        <div class="seg"><button id="crew2" aria-pressed="false">2-person</button><button id="crew3" aria-pressed="true">3-person</button></div>
+        <div class="seg" role="group" aria-label="Official labels"><button id="lblPos" aria-pressed="true" title="Label officials by position: Lead, Center, Trail">L/C/T</button><button id="lblCrew" aria-pressed="false" title="Label officials by crew title: Referee, Umpires">R/U1/U2</button></div></div>
+      <div class="grp"><span class="lbl">Coverage</span>
+        <button id="pcaBtn" class="btn" aria-pressed="true">PCA overlay</button>
+        <button id="flipSide" class="btn" title="Move the Lead to the other side of the lane">Lead side ⇆</button>
+        <button id="flipEnd" class="btn" title="Put the overlay at the other basket">Switch end</button>
+        <button id="snapCrew" class="btn" title="Place officials in their PCA starting spots">Set officials</button>
+        <button id="fovAll" class="btn" aria-pressed="false" title="Show or hide every official's field of vision">Vision cones</button></div>
+      <div class="grp"><span class="lbl">Players</span>
+        <label class="cnt" for="homeN"><span class="dot home"></span>Home <select id="homeN"></select></label>
+        <label class="cnt" for="visN"><span class="dot vis"></span>Visitor <select id="visN"></select></label>
+        <label class="cnt" for="coachN"><span class="dot coach"></span>Coaches <select id="coachN"><option value="0">0</option><option value="1">1</option><option value="2">2</option></select></label>
+        <button id="ballBtn" class="btn" aria-pressed="true">Ball</button></div>
+    </div>
   </div>
 </div>
 
@@ -331,9 +328,9 @@ function drawTable(c,l,k){
   const lw=Math.max(0.12,1.2/l.s);
   const homeLeft=!l.swap;
   const items=[
-    {x:33,y:-9.5,w:18,h:3.5,fill:"#2b3a4a",stroke:"#14202c",text:"SCORER'S TABLE",tc:"#ffffff"},
-    {x:homeLeft?9:56,y:-10.5,w:19,h:3.5,fill:"#ffffff",stroke:"#1b2733",text:"HOME BENCH",tc:"#1b2733"},
-    {x:homeLeft?56:9,y:-10.5,w:19,h:3.5,fill:"#7d1d2c",stroke:"#3e0b14",text:"VISITOR BENCH",tc:"#ffffff"}];
+    {x:33,y:-9.5,w:18,h:3.5,fill:"#2b3a4a",stroke:"#14202c",text:"Scorer's table",tc:"#ffffff"},
+    {x:homeLeft?9:56,y:-10.5,w:19,h:3.5,fill:"#ffffff",stroke:"#1b2733",text:"Home bench",tc:"#1b2733"},
+    {x:homeLeft?56:9,y:-10.5,w:19,h:3.5,fill:"#7d1d2c",stroke:"#3e0b14",text:"Visitor bench",tc:"#ffffff"}];
   items.forEach(it=>{ c.fillStyle=it.fill; c.fillRect(it.x,it.y,it.w,it.h); c.lineWidth=lw; c.strokeStyle=it.stroke; c.strokeRect(it.x,it.y,it.w,it.h); });
   // chairs along each bench, facing the court
   c.fillStyle="#8d98a5";
@@ -346,7 +343,7 @@ function drawTable(c,l,k){
     let fs=Math.min(Math.min(bw,bh)*.55,(vertical?bh:bw)*.9/(it.text.length*.56));
     if(fs<6)return;
     c.save(); c.translate(cx,cy); if(vertical)c.rotate(-Math.PI/2);
-    c.font=`700 ${fs}px "Barlow Condensed","Arial Narrow",sans-serif`; c.textAlign="center"; c.textBaseline="middle";
+    c.font=`800 ${fs}px "Big Shoulders","Big Shoulders Display","Arial Narrow",sans-serif`; c.textAlign="center"; c.textBaseline="middle";
     c.fillStyle=it.tc; c.fillText(it.text,0,fs*.05); c.restore();
   });
 }
@@ -400,11 +397,11 @@ function zones(st){
        // Trail = above FT line extended, Trail's sideline to the far lane line;
        // Center = far half of the lane below FT line extended, plus far lane line to Center's sideline, end line to division line
       // the Trail also takes the area outside the 3-point line on the Lead/Trail side, below FT line extended
-      {k:"L",name:"LEAD",poly:[[0,25],[0,5.25]].concat(arc3(),[[19,25]]),lab:[11,17]},
-      {k:"T",name:"TRAIL",poly:[[0,0],[42,0],[42,31],[19,31]].concat(arc3().reverse(),[[0,5.25]]),lab:[31,15]},
-      {k:"C",name:"CENTER",poly:[[0,25],[19,25],[19,31],[42,31],[42,50],[0,50]],lab:[28,41]}]
-   : [{k:"L",name:"LEAD",poly:[[0,0],[19,0],[19,31],[0,31]],lab:[11,8]},
-      {k:"T",name:"TRAIL",poly:[[0,31],[0,50],[42,50],[42,0],[19,0],[19,31]],lab:[31,37]}];
+      {k:"L",name:"Lead",poly:[[0,25],[0,5.25]].concat(arc3(),[[19,25]]),lab:[11,17]},
+      {k:"T",name:"Trail",poly:[[0,0],[42,0],[42,31],[19,31]].concat(arc3().reverse(),[[0,5.25]]),lab:[31,15]},
+      {k:"C",name:"Center",poly:[[0,25],[19,25],[19,31],[42,31],[42,50],[0,50]],lab:[28,41]}]
+   : [{k:"L",name:"Lead",poly:[[0,0],[19,0],[19,31],[0,31]],lab:[11,8]},
+      {k:"T",name:"Trail",poly:[[0,31],[0,50],[42,50],[42,0],[19,0],[19,31]],lab:[31,37]}];
   return t.map(z=>({...z,pts:z.poly.map(p=>local(p[0],p[1],st)),lp:local(z.lab[0],z.lab[1],st)}));
 }
 function drawPCA(c,l,k,st){
@@ -419,7 +416,7 @@ function drawPCA(c,l,k,st){
   zs.forEach(z=>{
     const [sx,sy]=toS(z.lp.x,z.lp.y,l);
     const fs=Math.max(13,2.3*l.s);
-    c.font=`700 ${fs}px "Barlow Condensed","Arial Narrow",sans-serif`; c.textAlign="center"; c.textBaseline="middle";
+    c.font=`800 ${fs*1.15}px "Big Shoulders","Big Shoulders Display","Arial Narrow",sans-serif`; c.textAlign="center"; c.textBaseline="middle";
     c.globalAlpha=1; c.fillStyle=LABEL[z.k]; c.fillText(z.name,sx,sy); c.globalAlpha=1;
   });
 }
@@ -502,7 +499,7 @@ function drawMagnets(c,l,k,st,minPx,sel){
       c.font=`700 ${fs}px "Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,sans-serif`; c.textAlign="center"; c.textBaseline="middle";
       c.fillStyle= m.type==="official"?(m.id==="L"?"#111":"#fff"): vis?"#fff":"#111"; c.fillText(lab,x,y+fs*.05);
     }
-    if(sel===m.id){ shapePath(c,m,x,y,r+4); c.lineWidth=2.5; c.strokeStyle="#ffd43b"; c.stroke(); }
+    if(sel===m.id){ shapePath(c,m,x,y,r+4); c.lineWidth=5; c.strokeStyle="#000"; c.stroke(); c.lineWidth=2.5; c.strokeStyle="#ffd43b"; c.stroke(); }
   });
 }
 /* ---------- text boxes: anchored at their top-left corner in court feet; size and width scale with the board ---------- */
@@ -546,7 +543,7 @@ function drawTexts(c,l,k,st,minFs,sel,editingId){
     if(t.id!==editingId) (empty?["Type your note"]:g.lines).forEach((ln,i)=>c.fillText(ln,tx,g.y+g.pad+i*g.fs*1.25+g.fs*.08));
     c.textAlign="left";
     if(sel===t.id){
-      c.setLineDash([5,4]); c.lineWidth=1.5; c.strokeStyle="#ffd43b"; c.strokeRect(g.x-3,g.y-3,g.w+6,g.h+6); c.setLineDash([]);
+      c.setLineDash([5,4]); c.lineWidth=1.5; c.strokeStyle="#000"; c.strokeRect(g.x-3,g.y-3,g.w+6,g.h+6); c.setLineDash([]);
       handlePts(g).forEach(([hx,hy,id])=>{ const r=id.length===2?6:5;
         c.fillStyle="#fff"; c.fillRect(hx-r,hy-r,2*r,2*r); c.lineWidth=2; c.strokeStyle="#1b2733"; c.strokeRect(hx-r,hy-r,2*r,2*r); });
     }
@@ -555,7 +552,7 @@ function drawTexts(c,l,k,st,minFs,sel,editingId){
 function render(c,l,k,st,opts){
   opts=opts||{};
   c.setTransform(k,0,0,k,0,0);
-  c.fillStyle=opts.bg||"#2e3a40"; c.fillRect(0,0,l.W,l.H);
+  c.fillStyle=opts.bg||"#fbfbf8"; c.fillRect(0,0,l.W,l.H);
   drawCourt(c,l,k);
   if(l.table) drawTable(c,l,k);
   if(st.pca) drawPCA(c,l,k,st);
@@ -720,7 +717,7 @@ function fillFov(){
   const m=S.magnets.find(x=>x.id===selected), g=$("fovGrp");
   if(!m||m.type!=="official"){g.hidden=true;return;}
   const f=fovOf(m,S); g.hidden=false; g.classList.toggle("off",!f.on);
-  $("fovName").textContent=(POS[m.id]||"Official")+" · "+(S.crew===2?(titleOf(m)==="R"?"R":"U"):titleOf(m));
+  $("fovName").textContent=(POS[m.id]||"Official")+" ("+(S.crew===2?(titleOf(m)==="R"?"R":"U"):titleOf(m))+")";
   const tt=titleOf(m); [["ttR","R"],["ttU1","U1"],["ttU2","U2"]].forEach(([id,v])=>$(id).setAttribute("aria-pressed",String(S.crew===2&&v!=="R"?tt!=="R"&&v==="U1":tt===v)));
   $("ttU1").textContent=S.crew===2?"U":"U1"; $("ttU2").hidden=S.crew===2;
   $("fovBtn").setAttribute("aria-pressed",String(f.on));
@@ -756,7 +753,7 @@ function sync(){
   $("boardTitle").value=S.title||"";
   cv.style.cursor=tool==="move"?"grab":"crosshair";
   const so=selOfficial(), stx=selText();
-  $("hint").textContent= kbFocus?(selected?"Arrows move · Shift bigger steps · Alt smaller · ] next · [ previous · Enter edit · Esc deselect":"Press ] or [ to pick a magnet, then use the arrow keys to move it"): tool==="move"&&stx?"Tap the box to type · drag it to move · drag an edge or corner square to resize": tool==="move"&&so&&so.fov&&so.fov.on?"Drag the round handle to aim the cone and set its length": tool==="move"?"Drag magnets · tap a player to relabel · tap an official for vision": tool==="pen"?"Draw with your finger or mouse": tool==="erase"?"Tap or swipe over an arrow or line to erase it":"Drag to draw an arrow";
+  $("hint").textContent= kbFocus?(selected?"Arrow keys move it; hold Shift for 5 ft or Alt for ¼ ft. Press ] or [ for the next magnet, Enter to edit, Esc to let go.":"Press ] or [ to pick a magnet, then use the arrow keys to move it."): tool==="move"&&stx?"Tap the box to type in it. Drag it to move it, or drag a square on its edge to resize it.": tool==="move"&&so&&so.fov&&so.fov.on?"Drag the round handle to aim the cone and set its length.": tool==="move"?"Drag a magnet to move it. Tap a player to rename it, or an official to set their vision.": tool==="pen"?"Draw with your finger or mouse.": tool==="erase"?"Tap or swipe across a line or arrow to erase it.":"Drag from start to finish to draw an arrow.";
 }
 $("cHalf").onclick=()=>act(()=>{ if(S.court==="half")return; S.court="half";
   if(S.end){ S.end=0; S.magnets.forEach(m=>{m.x=84-m.x; if(m.fov)m.fov.ang=Math.PI-m.fov.ang;}); S.ink.forEach(s=>{ if(s.pts)s.pts.forEach(p=>p[0]=84-p[0]); else {s.a[0]=84-s.a[0];s.b[0]=84-s.b[0];} }); }
@@ -889,15 +886,15 @@ function exportCanvas(){
   const out=document.createElement("canvas"); out.width=W; out.height=Hc+foot;
   const c=out.getContext("2d");
   const l={s,portrait:view.portrait,x0,x1,y0,y1,table:hasTable(S),swap:!!S.benchSwap,ox:pad,oy:pad,W,H:Hc+foot,w:(view.portrait?Ly:Lx)*s,h:(view.portrait?Lx:Ly)*s,fx:!!S.flipX,fy:!!S.flipY};
-  render(c,l,1,S,{bg:"#2e3a40",minPx:0});
+  render(c,l,1,S,{bg:"#fbfbf8",minPx:0});
   c.setTransform(1,0,0,1,0,0);
-  c.fillStyle="#0e1a1c"; c.fillRect(0,Hc,W,foot);
+  c.fillStyle="#000000"; c.fillRect(0,Hc,W,foot);
   c.fillStyle="#ffffff"; c.textBaseline="middle"; c.textAlign="left";
-  c.font=`700 30px "Barlow Condensed","Arial Narrow",sans-serif`;
+  c.font=`800 36px "Big Shoulders","Big Shoulders Display","Arial Narrow",sans-serif`;
   c.fillText((S.title||"Pregame Board").slice(0,80),pad,Hc+foot/2);
-  c.textAlign="right"; c.fillStyle="#b9c6c8"; c.font=`500 22px "Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,sans-serif`;
+  c.textAlign="right"; c.fillStyle="#c9cfd3"; c.font=`500 22px "Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,sans-serif`;
   const d=new Date().toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"});
-  c.fillText(`${S.crew}-person crew${S.pca?" · PCA shown":""} · ${d}`,W-pad,Hc+foot/2);
+  c.fillText(`${S.crew}-person crew${S.pca?", coverage shown":""}, ${d}`,W-pad,Hc+foot/2);
   return out;
 }
 let dl=null;
@@ -936,7 +933,7 @@ $("saveBtn").onclick=()=>{
 
 sync(); select(null);
 // canvas text needs both faces loaded before drawing
-if(document.fonts){ Promise.all([document.fonts.load('700 16px "Atkinson Hyperlegible Next"'),document.fonts.load('700 16px "Barlow Condensed"')]).catch(()=>{}).then(()=>document.fonts.ready).then(draw); }
+if(document.fonts){ Promise.all([document.fonts.load('700 16px "Atkinson Hyperlegible Next"'),document.fonts.load('800 16px "Big Shoulders"')]).catch(()=>{}).then(()=>document.fonts.ready).then(draw); }
 })();
 </script>
 </body>
