@@ -47,6 +47,9 @@ Officials who can't drag, or would rather not, can do everything from the keyboa
 | **Enter** | Edit the selected text box, rename the selected player or coach, or jump to the selected official's controls. |
 | **Delete** | Remove the selected text box. |
 | **Esc** | Clear the selection. |
+| **Tab** first, then **Enter** | The first Tab stop is a “Skip to the board” link. |
+
+**Drawing without a mouse.** Choose **Pen** or **Arrow**, focus the board, and press **Enter** (or just an arrow key) to start at the middle of the court, or where your last line ended. The arrow keys draw (Shift 5 ft, Alt ¼ ft), **Enter** finishes the line and **Esc** cancels it. With **Eraser** chosen, **Delete** erases the last line or arrow drawn. Undo works on all of these.
 
 A burst of arrow presses on one magnet undoes as a single step. Screen readers announce each magnet as it's selected.
 

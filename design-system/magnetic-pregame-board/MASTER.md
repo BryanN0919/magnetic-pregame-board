@@ -173,6 +173,8 @@ These are the board's "chart" series. They carry meaning and never change.
 - [x] Meaning is never shown by color alone.
 - [x] Every number is set in Atkinson Hyperlegible Next. No text is under 12px.
 - [x] Dragging is never the only way to move something. The board takes keyboard focus, `]`/`[` pick a magnet, and the arrow keys move it (Shift 5 ft, Alt ¼ ft) in screen direction, with a live region announcing each selection.
+- [x] Drawing is never drag-only either: with Pen or Arrow chosen, Enter starts a line, the arrow keys draw it and Enter finishes it (Esc cancels); with Eraser chosen, Delete erases the last line.
+- [x] Web Interface Guidelines pass: one `<h1>` (the wordmark), a skip link to the board, `<h2>` dialog titles, labelled control groups (`role="group"` + visually hidden group label on phones, never `display:none`), `name` + `autocomplete="off"` on every field, placeholders ending in “…”, `touch-action: manipulation` on controls, `overscroll-behavior: contain` on dialogs, curly apostrophes and non-breaking spaces in units, `translate="no"` on PCA, L/C/T and R/U1/U2.
 - [x] No horizontal page scroll from 360 to 1440px wide. Reduced motion is respected.
 
 ---

@@ -56,6 +56,11 @@
 @media (prefers-reduced-motion:reduce){ :root{ --dur:0ms; } }
 
 html,body{height:100%}
+html{-webkit-tap-highlight-color:transparent}
+@media (pointer:fine){html{overscroll-behavior:none}}
+button,input,select,textarea,label,a,summary{touch-action:manipulation}
+.skip{position:absolute;left:var(--s2);top:var(--s2);z-index:var(--z-notice);padding:var(--s2) var(--s3);background:var(--surface);color:var(--ink);font-weight:700;border-radius:var(--r-btn);transform:translateY(-200%)}
+.skip:focus-visible{transform:none}
 ::selection{background:#000;color:#fff}
 input,textarea{caret-color:var(--ink)}
 .title-in::selection,.lab-in::selection{background:var(--on);color:var(--on-text)}
@@ -68,6 +73,7 @@ button,select,input,textarea{font-family:var(--font-body)}
 /* title strip: a name plate on the wall, left aligned, actions to the right */
 header{display:flex;align-items:center;gap:var(--s2) var(--s3);flex-wrap:wrap;position:relative}
 .save-note{position:absolute;right:0;top:calc(100% + 6px);margin:0;max-width:min(320px,100%);background:#000;color:#fff;font-size:var(--t-14);font-weight:700;line-height:1.35;padding:8px var(--s3);border-radius:var(--r-btn);text-wrap:pretty;z-index:var(--z-notice)}
+h1.mark{margin:0}
 .mark{font-family:var(--font-display);font-weight:800;font-size:var(--t-31);line-height:.9;display:flex;align-items:center;gap:var(--s2);white-space:nowrap;color:var(--ink)}
 .stripes{width:20px;height:28px;border-radius:3px;background:repeating-linear-gradient(90deg,#000 0 4px,#fff 4px 8px);box-shadow:0 0 0 1.5px var(--mark-rim);flex:none}
 .title-in{flex:1 1 220px;min-width:0;font-size:var(--t-16);color:var(--ink);background:var(--surface);border:1px solid var(--edge);border-radius:var(--r-btn);padding:0 var(--s3);min-height:var(--target);box-sizing:border-box}
@@ -82,7 +88,9 @@ header{display:flex;align-items:center;gap:var(--s2) var(--s3);flex-wrap:wrap;po
   background:linear-gradient(180deg,var(--alu-hi),var(--alu-lo));
   box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.25)}
 .stage{position:relative;min-height:0;min-width:0;border-radius:3px;overflow:hidden;background:var(--board);box-shadow:0 0 0 1px rgba(0,0,0,.35)}
-canvas{display:block;width:100%;height:100%;touch-action:none;cursor:default}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:default;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.stage{-webkit-user-select:none;user-select:none}
+.stage .txt-ed{-webkit-user-select:text;user-select:text}
 canvas:focus{outline:none}
 canvas:focus-visible{outline:3px solid #000;outline-offset:-3px;box-shadow:inset 0 0 0 6px #fff}
 
@@ -107,7 +115,7 @@ canvas:focus-visible{outline:3px solid #000;outline-offset:-3px;box-shadow:inset
 .cnt:has(.lab-in){padding-right:4px}
 /* type roles: group name (small, spaced, quiet) < control label (14/500) < object name (15/700) */
 .lbl{font-family:var(--font-body);font-weight:700;font-size:var(--t-12);letter-spacing:.03em;color:var(--tray-muted);min-width:4.5em}
-.obj-name{font-family:var(--font-body);font-weight:700;font-size:15px;color:var(--tray-text);margin-right:var(--s1)}
+.obj-name{min-width:0;overflow-wrap:anywhere;font-family:var(--font-body);font-weight:700;font-size:15px;color:var(--tray-text);margin-right:var(--s1)}
 .ico{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 
 /* controls: flat melamine pieces; black means "on" */
@@ -144,7 +152,7 @@ canvas:focus-visible{outline:3px solid #000;outline-offset:-3px;box-shadow:inset
 .lab-in::placeholder{color:var(--ink-2)}
 
 /* hint: a small graphite note in the board's corner */
-.hint{flex:1 1 260px;margin:0;font-size:13px;font-weight:500;line-height:1.4;color:var(--tray-muted);text-wrap:pretty}
+.hint{flex:1 1 260px;min-width:0;margin:0;font-size:13px;font-weight:500;line-height:1.4;color:var(--tray-muted);text-wrap:pretty}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
 .toast{position:absolute;left:50%;bottom:var(--s3);transform:translateX(-50%);display:flex;align-items:center;gap:var(--s3);max-width:calc(100% - 24px);background:#000;color:#fff;padding:8px 8px 8px var(--s4);border-radius:var(--r-btn);font-size:var(--t-14);font-weight:700;z-index:var(--z-notice);box-sizing:border-box}
@@ -152,7 +160,7 @@ canvas:focus-visible{outline:3px solid #000;outline-offset:-3px;box-shadow:inset
 .toast button{font:inherit;font-weight:700;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.7);border-radius:var(--r-seg);min-height:32px;padding:0 var(--s3);cursor:pointer}
 .toast button:hover{background:rgba(255,255,255,.15)}
 .toast button:focus-visible{outline-color:#fff}
-.modal{border:0;padding:0;background:transparent;color:var(--ink);max-width:min(900px,calc(100vw - 32px));max-height:calc(100dvh - 40px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow:auto}
+.modal{overscroll-behavior:contain;border:0;padding:0;background:transparent;color:var(--ink);max-width:min(900px,calc(100vw - 32px));max-height:calc(100dvh - 40px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow:auto}
 .modal::backdrop{background:rgba(0,0,0,.72)}
 .dlg-title{margin:0;font-family:var(--font-display);font-weight:800;font-size:var(--t-25);line-height:1.1;text-wrap:balance}
 .dlg-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:var(--s2)}
@@ -164,7 +172,7 @@ canvas:focus-visible{outline:3px solid #000;outline-offset:-3px;box-shadow:inset
 .modal .dlg-title{color:var(--ink);font-size:var(--t-25)}
 
 @media (max-width:560px){
-  .lbl{display:none}.mark span{display:none}
+  .lbl,.mark span:not(.stripes){position:absolute;width:1px;height:1px;min-width:0;padding:0;border:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
   .frame{padding:6px;border-radius:10px}
   /* the board keeps most of the height; the tray scrolls within itself */
   .toolbar{margin:0 var(--s2);padding:var(--s2);gap:var(--s2);max-height:min(36dvh,280px);overflow-y:auto;overscroll-behavior:contain;align-content:flex-start;
@@ -191,12 +199,13 @@ canvas:focus-visible{outline:3px solid #000;outline-offset:-3px;box-shadow:inset
   <symbol id="i-chev" viewBox="0 0 20 20"><path d="M6 8l4 4 4-4"/></symbol>
   <symbol id="i-cross" viewBox="0 0 20 20"><path d="M10 3v14"/><path d="M3 10h14"/><path d="M6 7l-3 3 3 3"/><path d="M14 7l3 3-3 3"/></symbol>
 </svg>
+<a class="skip" href="#board">Skip to the board</a>
 <div class="app">
   <header>
-    <div class="mark"><div class="stripes" aria-hidden="true"></div><span>Pregame Board</span></div>
-    <input id="boardTitle" class="title-in" placeholder="Board name" aria-label="Board name, used as the saved image's file name and caption" title="Board name. Save image uses it as the file name.">
-    <button id="undoBtn" class="btn undo" disabled aria-label="Undo" title="Undo last change (Ctrl/⌘+Z)"><svg class="ico" aria-hidden="true"><use href="#i-undo"/></svg><span class="btn-text">Undo</span></button>
-    <button id="redoBtn" class="btn undo" disabled aria-label="Redo" title="Redo (Ctrl/⌘+Shift+Z)"><svg class="ico" aria-hidden="true"><use href="#i-redo"/></svg><span class="btn-text">Redo</span></button>
+    <h1 class="mark" translate="no"><span class="stripes" aria-hidden="true"></span><span>Pregame Board</span></h1>
+    <input id="boardTitle" class="title-in" name="boardName" autocomplete="off" placeholder="Board name, e.g. Varsity vs. Central…" aria-label="Board name, used as the saved image’s file name and caption" title="Board name. Save image uses it as the file name.">
+    <button id="undoBtn" class="btn undo" disabled aria-label="Undo" title="Undo last change (Ctrl/⌘&nbsp;Z)"><svg class="ico" aria-hidden="true"><use href="#i-undo"/></svg><span class="btn-text">Undo</span></button>
+    <button id="redoBtn" class="btn undo" disabled aria-label="Redo" title="Redo (Ctrl/⌘&nbsp;Shift&nbsp;Z)"><svg class="ico" aria-hidden="true"><use href="#i-redo"/></svg><span class="btn-text">Redo</span></button>
     <button id="saveBtn" class="save">Save image</button>
     <p class="save-note" id="saveNote" role="status" hidden></p>
   </header>
@@ -204,8 +213,8 @@ canvas:focus-visible{outline:3px solid #000;outline-offset:-3px;box-shadow:inset
   <div class="unit">
     <div class="frame">
       <div class="stage" id="stage">
-        <canvas id="board" tabindex="0" role="application" aria-roledescription="magnetic board" aria-label="Court board. Press ] or [ to pick a magnet, then use the arrow keys to move it. Hold Shift for bigger steps, Alt for smaller steps." aria-describedby="hint"></canvas>
-        <textarea id="txtEd" class="txt-ed" hidden spellcheck="true" placeholder="Type your note" aria-label="Text box"></textarea>
+        <canvas id="board" tabindex="0" role="application" aria-roledescription="magnetic board" aria-label="Court board. Press ] or [ to pick a magnet, then use the arrow keys to move it. Hold Shift for bigger steps, Alt for smaller steps. With Pen or Arrow chosen, press Enter and use the arrow keys to draw." aria-describedby="hint"></canvas>
+        <textarea id="txtEd" class="txt-ed" name="note" autocomplete="off" hidden spellcheck="true" placeholder="Type your note…" aria-label="Text box"></textarea>
         <div id="sr" class="sr-only" aria-live="polite" aria-atomic="true"></div>
         <div class="toast" id="toast" role="status" hidden></div>
       </div>
@@ -213,7 +222,7 @@ canvas:focus-visible{outline:3px solid #000;outline-offset:-3px;box-shadow:inset
     <div class="toolbar tray" role="group" aria-label="Board controls">
       <div class="status" id="statusRow">
         <div class="grp fov-grp" id="fovGrp" hidden><span class="obj-name" id="fovName">Official</span>
-          <span class="cnt cnt-seg">Title <span class="seg" role="group" aria-label="Crew title for this official"><button id="ttR">R</button><button id="ttU1">U1</button><button id="ttU2">U2</button></span></span>
+          <span class="cnt cnt-seg">Title <span class="seg" role="group" aria-label="Crew title for this official"><button id="ttR" translate="no">R</button><button id="ttU1" translate="no">U1</button><button id="ttU2" translate="no">U2</button></span></span>
           <button id="fovBtn" class="btn" aria-pressed="false">Field of vision</button>
           <span class="fsw-row" role="group" aria-label="Cone color">
             <button class="fsw" data-c="#2f9e44" style="background:#2f9e44" aria-label="Green"></button>
@@ -223,7 +232,7 @@ canvas:focus-visible{outline:3px solid #000;outline-offset:-3px;box-shadow:inset
             <button class="fsw" data-c="#7048e8" style="background:#7048e8" aria-label="Purple"></button>
             <button class="fsw" data-c="#495057" style="background:#495057" aria-label="Gray"></button></span>
           <label class="rng" for="fovW">Width <input type="range" id="fovW" min="10" max="180" step="5"><output id="fovWv">60°</output></label>
-          <label class="rng" for="fovL">Length <input type="range" id="fovL" min="4" max="60" step="1"><output id="fovLv">18 ft</output></label>
+          <label class="rng" for="fovL">Length <input type="range" id="fovL" min="4" max="60" step="1"><output id="fovLv">18&nbsp;ft</output></label>
           <button id="fovAim" class="btn" title="Point the cone at the basket">Aim at basket</button></div>
         <div class="grp fov-grp" id="txtGrp" hidden><span class="obj-name">Text box</span>
           <label class="cnt" for="txtSize">Font size <select id="txtSize"></select></label>
@@ -240,40 +249,40 @@ canvas:focus-visible{outline:3px solid #000;outline-offset:-3px;box-shadow:inset
         <p class="hint" id="hint">Drag a magnet to move it. Tap a player to rename it.</p>
       </div>
       <div class="tools-row">
-        <div class="grp"><span class="lbl">Tools</span>
+        <div class="grp" role="group" aria-labelledby="gTools"><span class="lbl" id="gTools">Tools</span>
           <button id="addText" class="btn" title="Add a text box to the board">+ Text</button>
-          <div class="seg"><button id="tMove" aria-pressed="true">Move</button><button id="tPen" aria-pressed="false">Pen</button><button id="tArrow" aria-pressed="false">Arrow</button><button id="tErase" aria-pressed="false">Eraser</button></div>
+          <div class="seg" role="group" aria-label="Tool"><button id="tMove" aria-pressed="true">Move</button><button id="tPen" aria-pressed="false">Pen</button><button id="tArrow" aria-pressed="false">Arrow</button><button id="tErase" aria-pressed="false">Eraser</button></div>
           <button class="sw" data-c="#d62828" style="background:#d62828" aria-label="Red marker" aria-pressed="true"></button>
           <button class="sw" data-c="#1d4ed8" style="background:#1d4ed8" aria-label="Blue marker" aria-pressed="false"></button>
           <button class="sw" data-c="#111111" style="background:#111111" aria-label="Black marker" aria-pressed="false"></button></div>
-        <div class="grp"><span class="lbl">Edit</span>
+        <div class="grp" role="group" aria-labelledby="gEdit"><span class="lbl" id="gEdit">Edit</span>
           <button id="clearInk" class="btn">Erase ink</button>
-          <label class="cnt" for="magLabel">Label <input id="magLabel" class="lab-in" maxlength="3" disabled aria-label="Label for selected player or coach" title="Select a player or coach on the board to rename it" placeholder="#"></label></div>
+          <label class="cnt" for="magLabel">Label <input id="magLabel" class="lab-in" name="magnetLabel" autocomplete="off" spellcheck="false" maxlength="3" disabled aria-label="Label for selected player or coach" title="Select a player or coach on the board to rename it" placeholder="23…"></label></div>
         <button id="setupBtn" class="btn setup-toggle" aria-expanded="true" aria-controls="setupPanel">Board setup<svg class="ico chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
       </div>
-      <div class="setup" id="setupPanel">
-        <div class="grp"><span class="lbl">Court</span>
-          <div class="seg"><button id="cHalf" aria-pressed="true">Half</button><button id="cFull" aria-pressed="false">Full</button></div>
-          <button id="tableBtn" class="btn" aria-pressed="false" title="Show the scorer's table and team benches along the top sideline (full court)">Table &amp; benches</button>
+      <div class="setup" id="setupPanel" role="region" aria-label="Board setup">
+        <div class="grp" role="group" aria-labelledby="gCourt"><span class="lbl" id="gCourt">Court</span>
+          <div class="seg" role="group" aria-label="Court size"><button id="cHalf" aria-pressed="true">Half</button><button id="cFull" aria-pressed="false">Full</button></div>
+          <button id="tableBtn" class="btn" aria-pressed="false" title="Show the scorer’s table and team benches along the top sideline (full court)">Table &amp; benches</button>
           <button id="benchSwap" class="btn" title="Switch which side the Home and Visitor benches are on"><svg class="ico" aria-hidden="true"><use href="#i-swap"/></svg>Swap benches</button>
           <div class="seg" role="group" aria-label="Court direction"><button id="oAuto" aria-pressed="true" title="Fit the court to the screen">Auto</button><button id="oSide" aria-pressed="false" title="Court runs left to right">Sideways</button><button id="oUp" aria-pressed="false" title="Court runs top to bottom">Upright</button></div>
           <button id="flipX" class="btn" aria-pressed="false" title="Mirror the court left to right"><svg class="ico" aria-hidden="true"><use href="#i-flip-h"/></svg>Flip left/right</button>
           <button id="flipY" class="btn" aria-pressed="false" title="Mirror the court top to bottom"><svg class="ico" aria-hidden="true"><use href="#i-flip-v"/></svg>Flip top/bottom</button></div>
-        <div class="grp"><span class="lbl">Crew</span>
-          <div class="seg"><button id="crew2" aria-pressed="false">2-person</button><button id="crew3" aria-pressed="true">3-person</button></div>
-          <div class="seg" role="group" aria-label="Official labels"><button id="lblPos" aria-pressed="true" title="Label officials by position: Lead, Center, Trail">L/C/T</button><button id="lblCrew" aria-pressed="false" title="Label officials by crew title: Referee, Umpires">R/U1/U2</button></div></div>
-        <div class="grp"><span class="lbl">Coverage</span>
-          <button id="pcaBtn" class="btn" aria-pressed="true">PCA overlay</button>
+        <div class="grp" role="group" aria-labelledby="gCrew"><span class="lbl" id="gCrew">Crew</span>
+          <div class="seg" role="group" aria-label="Crew size"><button id="crew2" aria-pressed="false">2-person</button><button id="crew3" aria-pressed="true">3-person</button></div>
+          <div class="seg" role="group" aria-label="Official labels"><button id="lblPos" aria-pressed="true" title="Label officials by position: Lead, Center, Trail"><span translate="no">L/C/T</span></button><button id="lblCrew" aria-pressed="false" title="Label officials by crew title: Referee, Umpires"><span translate="no">R/U1/U2</span></button></div></div>
+        <div class="grp" role="group" aria-labelledby="gCoverage"><span class="lbl" id="gCoverage">Coverage</span>
+          <button id="pcaBtn" class="btn" aria-pressed="true"><span translate="no">PCA</span> overlay</button>
           <button id="flipSide" class="btn" title="Move the Lead to the other side of the lane"><svg class="ico" aria-hidden="true"><use href="#i-cross"/></svg>Switch Lead side</button>
           <button id="flipEnd" class="btn" title="Put the overlay at the other basket">Switch end</button>
           <button id="snapCrew" class="btn" title="Place officials in their PCA starting spots">Set officials</button>
-          <button id="fovAll" class="btn" aria-pressed="false" title="Show or hide every official's field of vision">Vision cones</button></div>
-        <div class="grp"><span class="lbl">Players</span>
+          <button id="fovAll" class="btn" aria-pressed="false" title="Show or hide every official’s field of vision">Vision cones</button></div>
+        <div class="grp" role="group" aria-labelledby="gPlayers"><span class="lbl" id="gPlayers">Players</span>
           <label class="cnt" for="homeN"><span class="dot home"></span>Home <select id="homeN"></select></label>
           <label class="cnt" for="visN"><span class="dot vis"></span>Visitor <select id="visN"></select></label>
           <label class="cnt" for="coachN"><span class="dot coach"></span>Coaches <select id="coachN"><option value="0">0</option><option value="1">1</option><option value="2">2</option></select></label>
           <button id="ballBtn" class="btn" aria-pressed="true">Ball</button></div>
-        <div class="grp"><span class="lbl">Board</span>
+        <div class="grp" role="group" aria-labelledby="gBoard"><span class="lbl" id="gBoard">Board</span>
           <button id="resetBtn" class="btn">Reset board</button></div>
       </div>
     </div>
@@ -282,8 +291,8 @@ canvas:focus-visible{outline:3px solid #000;outline-offset:-3px;box-shadow:inset
 
 <dialog class="modal" id="modal" aria-labelledby="modalTitle">
   <div class="card">
-    <p class="dlg-title" id="modalTitle">Save the board image</p>
-    <img id="modalImg" alt="The board as it will be saved">
+    <h2 class="dlg-title" id="modalTitle">Save the board image</h2>
+    <img id="modalImg" width="1600" height="1000" alt="The board as it will be saved">
     <p>Press and hold the image (phone or tablet) or right-click it (computer), then choose Save Image.</p>
     <button class="btn" id="modalClose" autofocus>Close</button>
   </div>
@@ -291,7 +300,7 @@ canvas:focus-visible{outline:3px solid #000;outline-offset:-3px;box-shadow:inset
 <!-- 3. destructive actions confirm in an alert dialog (Undo stays available afterwards) -->
 <dialog class="modal" id="confirmDlg" role="alertdialog" aria-labelledby="confirmTitle" aria-describedby="confirmText">
   <form class="card" method="dialog">
-    <p class="dlg-title" id="confirmTitle">Reset the board?</p>
+    <h2 class="dlg-title" id="confirmTitle">Reset the board?</h2>
     <p id="confirmText">Every magnet goes back to its starting spot and your drawings and notes are cleared. You can undo this.</p>
     <div class="dlg-actions"><button class="btn" value="cancel" autofocus>Cancel</button><button class="btn btn-danger" value="ok" id="confirmOk">Reset board</button></div>
   </form>
@@ -395,7 +404,7 @@ function drawTable(c,l,k){
   const lw=Math.max(0.12,1.2/l.s);
   const homeLeft=!l.swap;
   const items=[
-    {x:33,y:-9.5,w:18,h:3.5,fill:"#2b3a4a",stroke:"#14202c",text:"Scorer's table",tc:"#ffffff"},
+    {x:33,y:-9.5,w:18,h:3.5,fill:"#2b3a4a",stroke:"#14202c",text:"Scorer’s table",tc:"#ffffff"},
     {x:homeLeft?9:56,y:-10.5,w:19,h:3.5,fill:"#ffffff",stroke:"#1b2733",text:"Home bench",tc:"#1b2733"},
     {x:homeLeft?56:9,y:-10.5,w:19,h:3.5,fill:"#7d1d2c",stroke:"#3e0b14",text:"Visitor bench",tc:"#ffffff"}];
   items.forEach(it=>{ c.fillStyle=it.fill; c.fillRect(it.x,it.y,it.w,it.h); c.lineWidth=lw; c.strokeStyle=it.stroke; c.strokeRect(it.x,it.y,it.w,it.h); });
@@ -577,7 +586,7 @@ function textGeom(c,t,l,minFs){
   let w;
   if(t.wrap===false){
     src.forEach(p=>lines.push(p));
-    w=Math.max(fs*3, Math.max(0,...lines.map(mw), (t.text||"").trim()?0:mw("Type your note"))+2*pad);
+    w=Math.max(fs*3, Math.max(0,...lines.map(mw), (t.text||"").trim()?0:mw("Type your note…"))+2*pad);
   } else {
     w=Math.max(fs*3,t.w*l.s); const avail=w-2*pad;
     src.forEach(par=>{ const words=par.split(/\s+/).filter(Boolean); if(!words.length){lines.push("");return;}
@@ -607,7 +616,7 @@ function drawTexts(c,l,k,st,minFs,sel,editingId){
       c.beginPath(); c.roundRect?c.roundRect(g.x,g.y,g.w,g.h,g.fs*.3):c.rect(g.x,g.y,g.w,g.h); c.fill(); c.restore(); }
     const al=t.align||"left", tx=al==="center"?g.x+g.w/2:al==="right"?g.x+g.w-g.pad:g.x+g.pad;
     c.fillStyle=empty?"#6b7a7d":t.color; c.textBaseline="top"; c.textAlign=al;
-    if(t.id!==editingId) (empty?["Type your note"]:g.lines).forEach((ln,i)=>c.fillText(ln,tx,g.y+g.pad+i*g.fs*1.25+g.fs*.08));
+    if(t.id!==editingId) (empty?["Type your note…"]:g.lines).forEach((ln,i)=>c.fillText(ln,tx,g.y+g.pad+i*g.fs*1.25+g.fs*.08));
     c.textAlign="left";
     if(sel===t.id){
       c.setLineDash([5,4]); c.lineWidth=1.5; c.strokeStyle="#000"; c.strokeRect(g.x-3,g.y-3,g.w+6,g.h+6); c.setLineDash([]);
@@ -674,7 +683,9 @@ cv.addEventListener("pointermove",e=>{ if(pid!==null||!L||e.pointerType==="touch
 function hitText(px,py){ const ts=S.texts||[];
   for(let i=ts.length-1;i>=0;i--){const t=ts[i]; if(!(t.text||"").trim()&&t.id!==selected)continue; const g=textGeom(ctx,t,L,11);
     if(px>=g.x-4&&px<=g.x+g.w+4&&py>=g.y-4&&py<=g.y+g.h+4)return t;} return null; }
-function pt(e){const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];}
+// canvas rect is read once per gesture (pointerdown), not on every pointermove
+let cvRect=null;
+function pt(e){const r=cvRect||cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];}
 function hit(px,py){
   for(let i=S.magnets.length-1;i>=0;i--){const m=S.magnets[i]; if(!visible(m,S))continue;
     const [x,y]=toS(m.x,m.y), r=radius(m,L,15)+6; if((px-x)**2+(py-y)**2<=r*r) return m;}
@@ -682,7 +693,7 @@ function hit(px,py){
 }
 function clampC(p){const b=bounds(S);return {x:Math.min(b.x1-0.5,Math.max(b.x0+0.5,p.x)),y:Math.min(b.y1-0.5,Math.max(b.y0+0.5,p.y))};}
 cv.addEventListener("pointerdown",e=>{
-  if(pid!==null)return; pid=e.pointerId; cv.setPointerCapture(pid);
+  if(pid!==null)return; pid=e.pointerId; cv.setPointerCapture(pid); cvRect=cv.getBoundingClientRect();
   if(editing)stopEdit();
   const [px,py]=pt(e), c=clampC(toC(px,py)); before=snap();
   if(tool==="move"||tool==="erase"){
@@ -733,7 +744,7 @@ cv.addEventListener("pointermove",e=>{
     else live.b=[c.x,c.y]; draw(); }
 });
 function endPtr(e){
-  if(e.pointerId!==pid)return; pid=null;
+  if(e.pointerId!==pid)return; pid=null; cvRect=null;
   if(tdrag){ const td=tdrag; tdrag=null; if(snap()!==before){pushUndo(before);persist();}
     if(td.mode==="move"&&!td.moved&&tool==="move"){ draw(); startEdit(td.t); return; } }
   else if(fovDrag){ fovDrag=null; if(snap()!==before){pushUndo(before);persist();} }
@@ -789,7 +800,7 @@ function fillFov(){
   $("ttU1").textContent=S.crew===2?"U":"U1"; $("ttU2").hidden=S.crew===2;
   $("fovBtn").setAttribute("aria-pressed",String(f.on));
   $("fovW").value=f.width; $("fovWv").textContent=f.width+"°";
-  $("fovL").value=f.len; $("fovLv").textContent=f.len+" ft";
+  $("fovL").value=f.len; $("fovLv").textContent=f.len+"\u00a0ft";
   document.querySelectorAll(".fsw").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.c===f.color)));
 }
 function selOfficial(){const m=S.magnets.find(x=>x.id===selected); return m&&m.type==="official"?m:null;}
@@ -808,7 +819,7 @@ function sync(){
   setPressed([["tMove","move"],["tPen","pen"],["tArrow","arrow"],["tErase","erase"]],tool);
   $("pcaBtn").setAttribute("aria-pressed",String(S.pca));
   $("flipX").setAttribute("aria-pressed",String(!!S.flipX));
-  $("tableBtn").setAttribute("aria-pressed",String(hasTable(S))); $("tableBtn").disabled=S.court!=="full"; $("tableBtn").title=S.court!=="full"?"Full court only. Switch to Full to show the scorer's table and benches.":"Show the scorer's table and team benches along the top sideline";
+  $("tableBtn").setAttribute("aria-pressed",String(hasTable(S))); $("tableBtn").disabled=S.court!=="full"; $("tableBtn").title=S.court!=="full"?"Full court only. Switch to Full to show the scorer’s table and benches.":"Show the scorer’s table and team benches along the top sideline";
   $("benchSwap").hidden=!hasTable(S);
   $("flipY").setAttribute("aria-pressed",String(!!S.flipY));
   setPressed([["oAuto","auto"],["oSide","side"],["oUp","up"]],S.orient||"auto");
@@ -820,7 +831,7 @@ function sync(){
   $("boardTitle").value=S.title||"";
   cv.style.cursor=tool==="move"?"grab":"crosshair";
   const so=selOfficial(), stx=selText();
-  $("hint").textContent= kbFocus?(selected?"Arrow keys move it; hold Shift for 5 ft or Alt for ¼ ft. Press ] or [ for the next magnet, Enter to edit, Esc to let go.":"Press ] or [ to pick a magnet, then use the arrow keys to move it."): tool==="move"&&stx?"Tap the box to type in it. Drag it to move it, or drag a square on its edge to resize it.": tool==="move"&&so&&so.fov&&so.fov.on?"Drag the round handle to aim the cone and set its length.": tool==="move"?"Drag a magnet to move it. Tap a player to rename it, or an official to set their vision.": tool==="pen"?"Draw with your finger or mouse.": tool==="erase"?"Tap or swipe across a line or arrow to erase it.":"Drag from start to finish to draw an arrow.";
+  $("hint").textContent= kbFocus&&(tool==="pen"||tool==="arrow")?"Press Enter to start, then use the arrow keys to draw (Shift for 5\u00a0ft, Alt for ¼\u00a0ft). Enter finishes, Esc cancels. Press ] for magnets.": kbFocus&&tool==="erase"?"Press Delete to erase the last line or arrow drawn. Press ] to pick a magnet.": kbFocus?(selected?"Arrow keys move it; hold Shift for 5 ft or Alt for ¼ ft. Press ] or [ for the next magnet, Enter to edit, Esc to let go.":"Press ] or [ to pick a magnet, then use the arrow keys to move it."): tool==="move"&&stx?"Tap the box to type in it. Drag it to move it, or drag a square on its edge to resize it.": tool==="move"&&so&&so.fov&&so.fov.on?"Drag the round handle to aim the cone and set its length.": tool==="move"?"Drag a magnet to move it. Tap a player to rename it, or an official to set their vision.": tool==="pen"?"Draw with your finger or mouse.": tool==="erase"?"Tap or swipe across a line or arrow to erase it.":"Drag from start to finish to draw an arrow.";
 }
 $("cHalf").onclick=()=>act(()=>{ if(S.court==="half")return; S.court="half";
   if(S.end){ S.end=0; S.magnets.forEach(m=>{m.x=84-m.x; if(m.fov)m.fov.ang=Math.PI-m.fov.ang;}); S.ink.forEach(s=>{ if(s.pts)s.pts.forEach(p=>p[0]=84-p[0]); else {s.a[0]=84-s.a[0];s.b[0]=84-s.b[0];} }); }
@@ -933,13 +944,48 @@ function kbNudge(dx,dy,ft){
   if(!(kbMove&&kbMove.id===selected&&now-kbMove.t<800)) pushUndo(b);
   kbMove={id:selected,t:now}; persist(); draw();
 }
+/* keyboard drawing with Pen and Arrow, and erasing with Eraser (alternative to drag gestures) */
+let kbPen=null, kbBefore=null;
+function kbDraw(e){
+  const k=e.key, ft=e.shiftKey?5:e.altKey?0.25:1;
+  const dirs={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+  if(tool==="erase"){
+    if(k==="Delete"||k==="Backspace"||k==="Enter"){ e.preventDefault();
+      if(!S.ink.length){ say("No ink to erase"); return true; }
+      act(()=>{S.ink.pop();}); say("Last line erased"); return true; }
+    return false;
+  }
+  if(tool!=="pen"&&tool!=="arrow")return false;
+  if(dirs[k]){ e.preventDefault();
+    if(!live) kbStart();
+    const [d0,d1]=dirs[k], end=live.kind==="pen"?live.pts[live.pts.length-1]:live.b;
+    const [sx,sy]=toS(end[0],end[1]), c=clampC(toC(sx+d0*ft*L.s,sy+d1*ft*L.s));
+    if(live.kind==="pen") live.pts.push([c.x,c.y]); else live.b=[c.x,c.y];
+    kbPen={x:c.x,y:c.y}; draw(); return true; }
+  if(k==="Enter"||k===" "){ e.preventDefault();
+    if(!live){ kbStart(); draw(); say((tool==="pen"?"Line":"Arrow")+" started. Use the arrow keys to draw, Enter to finish."); return true; }
+    const ok=live.kind==="pen"?live.pts.length>1:Math.hypot(live.b[0]-live.a[0],live.b[1]-live.a[1])>0.5;
+    if(ok){ S.ink.push(live); pushUndo(kbBefore); persist(); say(live.kind==="pen"?"Line drawn":"Arrow drawn"); }
+    else say("Nothing drawn");
+    live=null; kbBefore=null; draw(); return true; }
+  if(k==="Escape"&&live){ e.preventDefault(); live=null; kbBefore=null; draw(); say("Drawing canceled"); return true; }
+  return false;
+}
+function kbStart(){
+  const b=bounds(S), p=kbPen||{x:(Math.max(b.x0,0)+Math.min(b.x1,S.court==="half"?47:94))/2,y:25};
+  kbBefore=snap();
+  live= tool==="pen" ? {kind:"pen",color,pts:[[p.x,p.y]]} : {kind:"arrow",color,a:[p.x,p.y],b:[p.x,p.y]};
+}
+// the example in the board-name placeholder only fits on wider screens
+{ const mq=matchMedia("(max-width:560px)"), ph=()=>{$("boardTitle").placeholder=mq.matches?"Board name…":"Board name, e.g. Varsity vs. Central…";}; ph(); mq.addEventListener("change",ph); }
 cv.addEventListener("focus",()=>{ kbFocus=cv.matches(":focus-visible"); sync(); });
-cv.addEventListener("blur",()=>{ kbFocus=false; sync(); });
-cv.addEventListener("pointerdown",()=>{ if(kbFocus){kbFocus=false; sync();} },true);
+cv.addEventListener("blur",()=>{ kbFocus=false; if(kbBefore){live=null; kbBefore=null; draw();} sync(); });
+cv.addEventListener("pointerdown",()=>{ if(kbBefore){live=null; kbBefore=null;} if(kbFocus){kbFocus=false; sync();} },true);
 cv.addEventListener("keydown",e=>{
   if(editing||e.ctrlKey||e.metaKey)return;
   if(!kbFocus){ kbFocus=true; sync(); }
   const k=e.key, ft=e.shiftKey?5:e.altKey?0.25:1;
+  if(kbDraw(e))return;
   const dirs={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
   if(dirs[k]){ e.preventDefault(); if(!selected){ kbPick(1); return; } kbNudge(dirs[k][0],dirs[k][1],ft); return; }
   if(k==="]"||k==="n"||k==="N"){ e.preventDefault(); kbPick(e.shiftKey&&k!=="]"?-1:1); return; }
