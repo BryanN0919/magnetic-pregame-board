@@ -1,49 +1,80 @@
-# Pregame Board
+# Magnetic Pregame Board
 
-A magnetic pregame board for basketball officials. It works on computers, tablets and phones.
+A digital magnetic board that basketball officials can use for pregame conferences and mentoring. You can lay out players, coaches and officials on a half or full court, show 2- and 3-person primary coverage areas (PCA) and fields of vision, draw plays, add notes, and save the result as an image.
 
-## What's in this folder
+It works on computers, tablets and phones. Everything runs in the browser: there is no account, no server and no build step.
+
+**Live site:** https://bryann0919.github.io/magnetic-pregame-board/ (once GitHub Pages is turned on; see [Publishing](#publishing))
+
+## Features
+
+### Court
+- **Half or full court** with NFHS markings: lane spaces, a 19'9" three-point line, free-throw circles and 28-foot coaching box marks.
+- **Auto / Sideways / Upright** sets which way the court runs. Auto picks the best fit for the screen.
+- **Flip ⇆ and Flip ⇅** mirror the court left to right or top to bottom. Labels stay readable.
+- **Table & benches** (full court only) adds the scorer's table and the Home and Visitor benches along the sideline. **Swap benches ⇆** switches which end each team's bench is on.
+- **Heavy boundary lines** are drawn just outside the playing court, so you can see at a glance whether a magnet is in or out.
+
+### Officials and coverage
+- **2-person or 3-person crew.**
+- **PCA overlay** shades the Lead, Trail and Center areas, following IAABO Co3 mechanics:
+  - **Lead:** from the end line up to the free-throw line extended, and from the Lead's sideline to the middle of the lane. The Lead's area stops at the three-point arc.
+  - **Trail:** everything above the free-throw line extended, from the Trail's sideline to the far lane line. Below the free-throw line extended, the Trail also covers the area behind the three-point line on the Lead/Trail side.
+  - **Center:** from the end line to the division line, covering the far half of the lane below the free-throw line extended and everything from the far lane line to the Center's sideline.
+- **Lead side ⇆**, **Switch end** and **Set officials** reposition the crew and the overlay.
+- **Color-coded officials:** each badge matches its PCA color, with the Lead in orange, the Trail in blue and the Center in green.
+- **L/C/T or R/U1/U2 labels.** Officials can be labeled by position or by crew title. Tap an official to assign R, U1 or U2. In a 2-person crew the titles are R and U.
+- **Fields of vision:** tap an official to turn on an adjustable vision cone. Drag the cone's handle to aim it and set its length, or use the Width and Length sliders. The cone's color can be changed. **Vision cones** shows or hides every official's cone at once.
+
+### Players and coaches
+- **Home and Visitor players:** choose 0–5 players per team. Tap a player to relabel them, for example with a jersey number.
+- **Coaches:** choose 0–2 per team (HC, AC). Coaches are drawn as rounded squares, and they line up in front of their own bench.
+- **Ball:** shows or hides the ball.
+
+### Drawing and notes
+- **Pen**, **Arrow** and **Eraser** tools, in red, blue or black. The Eraser removes one stroke or arrow at a time. **Erase ink** clears every drawing.
+- **Text boxes:** tap **+ Text** and type directly on the board. Tap a box to edit it, drag it to move it, and drag any edge or corner to resize it. The Text Box row sets the font size (8–72), color, word wrap, left/center/right alignment and background.
+
+### Saving and editing
+- **Save image** saves the board as a PNG. The file is named after the board name entered at the top. If the name is blank, the file is named `pregame-board-YYYY-MM-DD.png`. The board name and the crew details are printed along the bottom of the image.
+- **Undo / Redo** work for every change. On a computer, use Ctrl+Z / ⌘+Z to undo, and Ctrl+Y or Shift+Ctrl+Z / Shift+⌘+Z to redo.
+- **Autosave:** each device remembers its last board in the browser.
+
+## Files
 
 | File | Purpose |
 |---|---|
 | `index.html` | The whole app. The page, its styles and its code are all in this one file. |
-| `favicon.svg` | The striped icon shown in the browser tab. |
-| `apple-touch-icon.png` | The icon used when someone adds the board to an iPhone or iPad home screen. |
+| `favicon.svg` | The striped referee icon shown in the browser tab. |
+| `apple-touch-icon.png` | The icon used when someone adds the board to a phone or tablet home screen. |
 
-There is no build step and no server code. Any service that hosts plain web pages will work. The only outside request is for the two Google Fonts. If those fonts can't load, the board falls back to the device's system fonts.
+The only outside request is for two Google Fonts (Saira Condensed and Barlow). If those fonts can't load, the board falls back to the device's system fonts.
 
-## Publish it (free options)
+## Running it locally
 
-Pick one of these:
+Double-click `index.html`, or serve the folder with any static web server. For example:
 
-**Netlify Drop (easiest, about 1 minute)**
-1. Go to https://app.netlify.com/drop
-2. Drag the whole `pregame-board` folder onto the page.
-3. Netlify gives you a link right away. Create a free account to keep the link and give it a custom name, such as `yourboard.netlify.app`.
+```bash
+python3 -m http.server 8000
+# then open http://localhost:8000
+```
 
-**GitHub Pages**
-1. Create a new public repository and upload the three files (not the folder itself) to its root.
-2. Open Settings → Pages, choose "Deploy from a branch," and select `main` / root.
-3. The site goes live at `https://<your-username>.github.io/<repo-name>/`.
+## Publishing
 
-**Cloudflare Pages**
-1. In the Cloudflare dashboard, go to Workers & Pages → Create → Pages → Upload assets.
-2. Upload the folder. You get a link like `pregame-board.pages.dev`.
+**GitHub Pages (this repository)**
+1. In the repository, open **Settings → Pages**.
+2. Under "Build and deployment," choose **Deploy from a branch**, then select **main** and **/ (root)**.
+3. After a minute or two, the site is live at `https://bryann0919.github.io/magnetic-pregame-board/`.
 
-**Your own website or host**
-Upload the three files to any folder on your web host, such as `/pregame-board/`.
+GitHub Pages only works on a public repository unless you have a paid GitHub plan.
 
-To try the board without publishing, double-click `index.html` and it opens in your browser.
+**Other free hosts:** this repository's files can also be uploaded to Netlify Drop (https://app.netlify.com/drop), Cloudflare Pages, or any web host.
 
 ## Using it on a phone or tablet
 
-Open the link and choose "Add to Home Screen." On iPhone and iPad this is in the Share menu. On Android it's in the browser's ⋮ menu. The board then opens like an app.
+Open the site and choose **Add to Home Screen**, which opens the board like an app. On iPhone and iPad this is in the Share menu. On Android it's in the browser's ⋮ menu.
 
 ## Notes
 
-- **Saved boards stay on each device.** Each device remembers its own board in the browser. Nothing is sent to a server, and the officials you mentor each have their own copy.
-- **Save image.** This saves a PNG to the device's downloads. If a browser blocks the download, the image opens on screen instead, and you can press and hold it (or right-click it) and choose Save Image.
-- **Table and benches.** On the full court, Table & benches adds the scorer's table and the Home and Visitor benches along the top sideline. Swap benches switches which end each team's bench is on. Use Flip ⇅ to put them along the bottom.
-- **Fields of vision.** Tap an official, turn on Field of vision, then drag the round handle at the end of the cone to aim it and set its length. Use the sliders for width and length and the swatches for color. Vision cones (in the PCA row) turns every official's cone on or off at once.
-- **Text boxes.** Tap + Text and type right in the box. Tap a box any time to edit its words, drag it to move it, and tap off it (or press Esc) when you're done. An empty box removes itself. Drag any edge or corner square to resize it. Use the Font size list, color swatches, Word wrap, Left/Center/Right alignment and Background button to style it. To remove a text box, use Delete text or tap it with the Eraser.
-- **Undo.** Use the ↶ Undo / Redo ↷ buttons at the top, or Ctrl+Z / ⌘+Z on a computer.
+- **Boards stay on each device.** Nothing is sent to a server, so each official you mentor keeps their own board in their own browser.
+- **If a browser blocks the download,** Save image shows the picture on screen instead. Press and hold it (or right-click it) and choose Save Image.
