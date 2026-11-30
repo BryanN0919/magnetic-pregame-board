@@ -216,6 +216,7 @@ The skill's motion dial was set to 2 (subtle). This is a working tool, so it has
 - [x] No horizontal page scroll from 360px to 1440px wide. The board fills the remaining height.
 - [x] `cursor: pointer` on every clickable control. The canvas cursor changes with the tool and the resize handle.
 - [x] Reduced motion is respected.
+- [x] Dragging is never the only way to move something (WCAG 2.1.1, 2.5.7). The board takes keyboard focus, `]`/`[` cycle through magnets, the arrow keys move them by 1 ft (Shift 5 ft, Alt ¼ ft) in screen direction, and a polite live region announces each selection.
 
 ---
 
@@ -238,6 +239,7 @@ The skill's motion dial was set to 2 (subtle). This is a working tool, so it has
 **Interaction**
 - ❌ **Hover-only controls or tooltips that hide required information.** Officials use this on tablets.
 - ❌ **Tiny, tightly packed toggles** (under 40px, or less than 8px apart) in the toolbar.
+- ❌ **Dragging as the only way to move a magnet.** Every magnet and text box must also be movable with the keyboard.
 - ❌ **Dragging as the only way to remove something.** Every object can also be removed with a button (Delete text, the player count, Undo).
 - ❌ **Destructive actions with no way back.** Reset, Erase ink and Delete can always be undone.
 - ❌ **Blocking the board with modals or onboarding.** The board must work on first open, with sample magnets already placed.

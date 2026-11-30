@@ -35,6 +35,21 @@ It works on computers, tablets and phones. Everything runs in the browser: there
 - **Pen**, **Arrow** and **Eraser** tools, in red, blue or black. The Eraser removes one stroke or arrow at a time. **Erase ink** clears every drawing.
 - **Text boxes:** tap **+ Text** and type directly on the board. Tap a box to edit it, drag it to move it, and drag any edge or corner to resize it. The Text Box row sets the font size (8–72), color, word wrap, left/center/right alignment and background.
 
+### Keyboard control
+Officials who can't drag, or would rather not, can do everything from the keyboard:
+
+| Key | What it does |
+|---|---|
+| **Tab** | Move focus onto the board. A teal outline shows it's active. |
+| **]** or **N** / **[** or **P** | Select the next / previous magnet: officials (Lead, Center, Trail), then Home players, Visitor players, coaches, the ball and text boxes. |
+| **Arrow keys** | Move the selected magnet or text box 1 ft in that direction on screen, even when the court is flipped or turned. |
+| **Shift + arrow** / **Alt + arrow** | Move 5 ft / move ¼ ft. |
+| **Enter** | Edit the selected text box, rename the selected player or coach, or jump to the selected official's controls. |
+| **Delete** | Remove the selected text box. |
+| **Esc** | Clear the selection. |
+
+A burst of arrow presses on one magnet undoes as a single step. Screen readers announce each magnet as it's selected.
+
 ### Saving and editing
 - **Save image** saves the board as a PNG. The file is named after the board name entered at the top. If the name is blank, the file is named `pregame-board-YYYY-MM-DD.png`. The board name and the crew details are printed along the bottom of the image.
 - **Undo / Redo** work for every change. On a computer, use Ctrl+Z / ⌘+Z to undo, and Ctrl+Y or Shift+Ctrl+Z / Shift+⌘+Z to redo.
