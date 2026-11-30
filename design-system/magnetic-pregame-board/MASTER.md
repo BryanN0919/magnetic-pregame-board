@@ -41,6 +41,7 @@ Principles:
 | **Graphite** | `#3B4247` | Secondary text and placeholders (8.9:1 on Melamine) |
 
 Supporting values:
+- **Browser surfaces:** text selection is Stripe Black with white text, and the caret is ink. Swatch rims are Melamine (`#C9D1D6` in dark mode), so the black marker never disappears. The stripe logo gets a white outline in dark mode, and `theme-color` follows the wall color in each theme.
 - **Control outline `#737C83`.** 4.2:1 on Melamine, which meets the 3:1 WCAG rule for control boundaries.
 - **Tray text `#22282C`.** At least 8:1 on the tray.
 - **Hover on Save `#2B2F33`.**
@@ -107,9 +108,10 @@ These are the board's "chart" series. They carry meaning and never change.
  ┃  melamine board, court printed on it, hint note bottom-left              ┃
  ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
    ╔═ tray (inset 12px from the frame, lip on top) ═══════════════════════╗
-   ║ selected official / text box (context row, closest to the board)     ║
-   ║ Tools …  Edit …                                                       ║
-   ║ Court …  Crew …  Coverage …  Players …                               ║
+   ║ status line: selected official / text box controls + the hint        ║
+   ║ Tools …  Edit …                                   [Board setup ▾]    ║
+   ║ ┄ Board setup (open on wide screens, closed on phones) ┄┄┄┄┄┄┄┄┄┄┄┄ ║
+   ║ Court …  Crew …  Coverage …  Players …  Board [Reset board]          ║
    ╚══════════════════════════════════════════════════════════════════════╝
 ```
 
@@ -123,7 +125,9 @@ These are the board's "chart" series. They carry meaning and never change.
   - Swatches: round, because they are magnets.
 - **Depth:** the frame has an inner highlight, and the tray a 2px drop. Nothing else has a shadow. Toasts and modals are flat black or Melamine.
 - **Touch targets:** 40px with a mouse and 44px on touch screens. Swatches are 28px (36px on touch), with 8px between targets.
-- **Phones (≤ 560px):** group names are hidden, the frame gets thinner, and the tray scrolls inside itself (capped at `min(36vh, 280px)`) so the board keeps most of the height.
+- **Tray structure (by how often it's used):** the **status line** (what is selected and what to do next) sits nearest the board; the **tools row** (Tools, Edit and the Board setup toggle) is always visible; **Board setup** (Court, Crew, Coverage, Players, Reset board) is a disclosure, because it is set once per game. It opens by default at 900px and wider, starts closed on phones, and remembers each viewer's choice.
+- **Nothing sits on the court but the diagram.** Hints live in the status line; the only overlay is the brief notice (toast) at the bottom of the board.
+- **Phones (≤ 560px):** the title strip stays one row (Undo and Redo become 44px icon buttons with hidden text labels), group names are hidden, the frame gets thinner, and the tray scrolls inside itself (capped at `min(36vh, 280px)`; its rows never shrink) so the board keeps most of the height.
 
 ---
 
@@ -138,9 +142,12 @@ These are the board's "chart" series. They carry meaning and never change.
 | **Field chip** (Home 5, Font size 12) | Melamine chip with an outline. The value is a `<select>` in Atkinson 700 at 16px with tabular figures. |
 | **Swatch** | A round "magnet" with a 2px Melamine rim and a 1px outline. When selected, the outline becomes a 2px black ring. |
 | **Tray group name** | Atkinson 700 at 14px in tray text color, sentence case, before the group's controls. |
-| **Context row** | Full width at the top of the tray, separated from the rest by a dashed rule beneath it. |
-| **Hint** | A black note at 78% opacity in the board's bottom-left corner. White Atkinson 500 at 12px, written as plain sentences. |
-| **Toast** | A black chip with white bold text, just below the title strip so it never covers the tray. Its wording matches the action ("Image saved…" after Save image). |
+| **Status line** | Top row of the tray, at least 40/44px tall, with a dashed rule beneath it. It holds the selected official's or text box's controls, led by its name (Atkinson 700, 15px), then the hint. Cone settings appear only once Field of vision is on, never as greyed-out controls. |
+| **Hint** | Atkinson 500 at 13px in tray graphite, `text-wrap: pretty`, written as plain sentences. It lives in the status line, never on the court. |
+| **Group name** | Atkinson 700 at 12px, +0.03em, tray graphite (`#3B4247`; `#E7EBEE` in dark mode), sentence case. Smaller and quieter than the 14px/500 control labels it introduces. |
+| **Icons** | Drawn inline SVG on a 20px grid: 1.75 stroke, round caps, `currentColor`, shown at 18px beside the label. One icon per meaning: undo, redo, flip left/right, flip top/bottom, swap benches, switch Lead side, disclosure chevron. No Unicode glyphs stand in for icons. |
+| **Disabled control** | 45% opacity, and its tooltip says why ("Full court only…"). |
+| **Toast** | A black chip with white bold text at the bottom center of the board, announced as a status. Its wording matches the action ("Image saved…", "Undone", "Redone"). After Reset board or Erase ink it carries an **Undo** button and stays for 6 seconds. |
 | **Focus** | A 2px black ring with a 2px offset (white in dark mode). The board itself shows a black 3px outline inside a white 6px band. |
 | **Saved-image caption** | A black band. The title is in Big Shoulders 800 at 36px. The details are in Atkinson 500 at 22px, written as a comma list ("3-person crew, coverage shown, Nov 29, 2026"). |
 
@@ -181,7 +188,10 @@ These are the board's "chart" series. They carry meaning and never change.
 
 **Interaction**
 - ❌ The toolbar back above the board, or in a floating card. The tray lives under the board.
-- ❌ Toasts or overlays that cover the tray or the court.
+- ❌ Hints or overlays parked on the court. Only the brief toast may sit on the board.
+- ❌ Unicode glyphs (↶ ⇆ ⇅) standing in for icons, or one glyph meaning several things.
+- ❌ Setup controls (orientation, crew, counts) given the same weight as the drawing tools.
+- ❌ Greyed-out controls that look broken. Hide settings until the feature they belong to is on.
 - ❌ Hover-only information, controls under 40px, or controls less than 8px apart.
 - ❌ Dragging as the only way to move or remove something.
 - ❌ Destructive actions that can't be undone, modals on open, or anything that needs an account.

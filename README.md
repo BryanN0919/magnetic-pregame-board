@@ -11,8 +11,8 @@ It works on computers, tablets and phones. Everything runs in the browser: there
 ### Court
 - **Half or full court** with NFHS markings: lane spaces, a 19'9" three-point line, free-throw circles and 28-foot coaching box marks.
 - **Auto / Sideways / Upright** sets which way the court runs. Auto picks the best fit for the screen.
-- **Flip ⇆ and Flip ⇅** mirror the court left to right or top to bottom. Labels stay readable.
-- **Table & benches** (full court only) adds the scorer's table and the Home and Visitor benches along the sideline. **Swap benches ⇆** switches which end each team's bench is on.
+- **Flip left/right** and **Flip top/bottom** mirror the court. Labels stay readable.
+- **Table & benches** (full court only) adds the scorer's table and the Home and Visitor benches along the sideline. **Swap benches** switches which end each team's bench is on.
 - **Heavy boundary lines** are drawn just outside the playing court, so you can see at a glance whether a magnet is in or out.
 
 ### Officials and coverage
@@ -21,7 +21,7 @@ It works on computers, tablets and phones. Everything runs in the browser: there
   - **Lead:** from the end line up to the free-throw line extended, and from the Lead's sideline to the middle of the lane. The Lead's area stops at the three-point arc.
   - **Trail:** everything above the free-throw line extended, from the Trail's sideline to the far lane line. Below the free-throw line extended, the Trail also covers the area behind the three-point line on the Lead/Trail side.
   - **Center:** from the end line to the division line, covering the far half of the lane below the free-throw line extended and everything from the far lane line to the Center's sideline.
-- **Lead side ⇆**, **Switch end** and **Set officials** reposition the crew and the overlay.
+- **Switch Lead side**, **Switch end** and **Set officials** reposition the crew and the overlay. Switch end and Table & benches work on the full court only, and say so when they're unavailable.
 - **Color-coded officials:** each badge matches its PCA color, with the Lead in orange, the Trail in blue and the Center in green.
 - **L/C/T or R/U1/U2 labels.** Officials can be labeled by position or by crew title. Tap an official to assign R, U1 or U2. In a 2-person crew the titles are R and U.
 - **Fields of vision:** tap an official to turn on an adjustable vision cone. Drag the cone's handle to aim it and set its length, or use the Width and Length sliders. The cone's color can be changed. **Vision cones** shows or hides every official's cone at once.
@@ -49,6 +49,14 @@ Officials who can't drag, or would rather not, can do everything from the keyboa
 | **Esc** | Clear the selection. |
 
 A burst of arrow presses on one magnet undoes as a single step. Screen readers announce each magnet as it's selected.
+
+### Where the controls are
+The controls sit in the tray under the board, ordered by how often you use them:
+- **Status line** (top): tells you what to do next. When an official or text box is selected, its controls appear here.
+- **Tools and Edit**: always visible.
+- **Board setup**: the court, crew, coverage and player settings, plus **Reset board**. Open and close it with the **Board setup** button. It starts open on wide screens and closed on phones, and the board remembers your choice.
+
+After **Reset board** or **Erase ink**, a notice at the bottom of the board offers **Undo**.
 
 ### Saving and editing
 - **Save image** saves the board as a PNG. The file is named after the board name entered at the top. If the name is blank, the file is named `pregame-board-YYYY-MM-DD.png`. The board name and the crew details are printed along the bottom of the image.
