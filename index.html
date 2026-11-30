@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Magnetic pregame board for basketball officials: half or full court, 2- and 3-person PCA overlays, fields of vision, drawing tools, and save-to-image.">
+<meta name="theme-color" content="#15202c">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>*,*::before,*::after{box-sizing:border-box}html{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Pregame Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* Layout: one-screen tool. Header, wrapping control rail, then the board fills what's left. */
+:root{
+  --bg:#e9edf2; --panel:#ffffff; --ink:#15202c; --muted:#5a6776; --line:#d2d9e2;
+  --accent:#1d55b8; --accent-ink:#ffffff; --chip:#f2f5f8;
+  --display:"Saira Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e141b; --panel:#17202a; --ink:#e5eaf0; --muted:#94a1af; --line:#2a3644;
+  --accent:#6d9eff; --accent-ink:#0b1320; --chip:#1e2935; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e141b; --panel:#17202a; --ink:#e5eaf0; --muted:#94a1af; --line:#2a3644;
+  --accent:#6d9eff; --accent-ink:#0b1320; --chip:#1e2935; color-scheme:dark}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;overflow:hidden}
+.app{height:100%;display:grid;grid-template-rows:auto auto 1fr;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:10px 12px;gap:10px;box-sizing:border-box}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.mark{font-family:var(--display);font-weight:700;font-size:22px;letter-spacing:.02em;text-transform:uppercase;line-height:1;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.stripes{width:18px;height:22px;border-radius:3px;background:repeating-linear-gradient(90deg,#111 0 4px,#fff 4px 8px);border:1.5px solid #111}
+.title-in{flex:1 1 180px;min-width:0;font:inherit;font-size:15px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.save{font-family:var(--display);font-weight:700;font-size:16px;letter-spacing:.06em;text-transform:uppercase;background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:9px 16px;cursor:pointer}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.grp{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.lbl{font-family:var(--display);font-weight:600;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+.seg{display:inline-flex;background:var(--chip);border:1px solid var(--line);border-radius:8px;padding:2px}
+.seg button,.btn{font:inherit;font-size:14px;font-weight:500;color:var(--ink);background:transparent;border:0;border-radius:6px;padding:6px 10px;cursor:pointer;min-height:32px;white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.btn{background:var(--chip);border:1px solid var(--line)}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.undo{font-weight:600;min-height:38px}
+.fov-grp{border-top:1px dashed var(--line);padding-top:6px;flex-basis:100%}
+.fsw-row{display:inline-flex;gap:4px;margin:0 4px}
+.tsw{width:24px;height:24px;border-radius:6px;border:2px solid var(--line);cursor:pointer;padding:0}
+.tsw[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--panel) inset}
+.txt-ed{position:absolute;margin:0;padding:0;border:0;outline:none;background:transparent;resize:none;overflow:hidden;font-family:"Barlow",system-ui,sans-serif;font-weight:600;caret-color:#1d55b8;z-index:2;overflow-wrap:break-word;word-break:break-word}
+.txt-ed::placeholder{color:#8a94a0}
+.fsw{width:24px;height:24px;border-radius:6px;border:2px solid transparent;cursor:pointer;padding:0;opacity:.85}
+.fsw[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--panel) inset;opacity:1}
+.fov-grp.off .fsw,.fov-grp.off .rng,.fov-grp.off #fovAim{opacity:.4;pointer-events:none}
+.rng{display:inline-flex;align-items:center;gap:6px;font-size:14px;background:var(--chip);border:1px solid var(--line);border-radius:8px;padding:2px 8px;min-height:32px}
+.rng input{width:110px;accent-color:var(--accent)}
+.rng output{font-family:var(--display);font-weight:700;font-size:15px;min-width:42px;font-variant-numeric:tabular-nums}
+.cnt{display:inline-flex;align-items:center;gap:5px;font-size:14px;background:var(--chip);border:1px solid var(--line);border-radius:8px;padding:2px 4px 2px 8px;min-height:32px}
+.cnt select{font:inherit;font-family:var(--display);font-weight:700;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:2px 4px}
+.dot{width:12px;height:12px;border-radius:50%;border:1.5px solid #1b2733}.dot.coach{border-radius:3px;background:linear-gradient(90deg,#fff 50%,#7d1d2c 50%)}.dot.home{background:#fff}.dot.vis{background:#7d1d2c;border-color:#3e0b14}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sw{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+.sw[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--panel) inset}
+.lab-in{width:52px;font:inherit;font-family:var(--display);font-weight:700;font-size:16px;text-align:center;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:4px}
+.lab-in:disabled{opacity:.45}
+.stage{position:relative;min-height:0;min-width:0;border-radius:12px;overflow:hidden;background:#3a4553;border:6px solid #8d98a5;box-shadow:inset 0 0 0 1px #5d6875}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:default}
+.hint{position:absolute;left:10px;bottom:8px;font-size:12px;color:#e9eef4;background:rgba(10,16,24,.55);padding:3px 8px;border-radius:6px;pointer-events:none}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--panel);padding:9px 14px;border-radius:8px;font-size:14px;z-index:20}
+.modal{position:fixed;inset:0;background:rgba(6,10,15,.72);display:flex;align-items:center;justify-content:center;z-index:30;padding:20px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px))}
+.modal .card{background:var(--panel);border-radius:12px;padding:14px;max-width:min(900px,100%);max-height:100%;display:flex;flex-direction:column;gap:10px}
+.modal img{max-height:65vh;object-fit:contain;border-radius:6px;border:1px solid var(--line)}
+.modal p{margin:0;font-size:14px;color:var(--muted)}
+@media (max-width:560px){.lbl{display:none}.mark span{display:none}.toolbar{gap:6px 10px;padding:6px}.seg button,.btn{padding:5px 8px;font-size:13px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="mark"><div class="stripes" aria-hidden="true"></div><span>Pregame Board</span></div>
+    <input id="boardTitle" class="title-in" placeholder="Board name (used for the saved image)" aria-label="Board name, used as the saved image's file name and caption" title="Board name. Save image uses it as the file name.">
+    <button id="undoBtn" class="btn undo" disabled title="Undo last change (Ctrl/⌘+Z)">↶ Undo</button>
+    <button id="redoBtn" class="btn undo" disabled title="Redo">Redo ↷</button>
+    <button id="saveBtn" class="save">Save image</button>
+  </header>
+
+  <div class="toolbar" role="toolbar" aria-label="Board controls">
+    <div class="grp"><span class="lbl">Court</span>
+      <div class="seg"><button id="cHalf" aria-pressed="true">Half</button><button id="cFull" aria-pressed="false">Full</button></div>
+      <button id="tableBtn" class="btn" aria-pressed="false" title="Show the scorer's table and team benches along the top sideline (full court)">Table &amp; benches</button>
+      <button id="benchSwap" class="btn" title="Switch which side the Home and Visitor benches are on">Swap benches ⇆</button>
+      <div class="seg" role="group" aria-label="Court direction"><button id="oAuto" aria-pressed="true" title="Fit the court to the screen">Auto</button><button id="oSide" aria-pressed="false" title="Court runs left to right">Sideways</button><button id="oUp" aria-pressed="false" title="Court runs top to bottom">Upright</button></div>
+      <button id="flipX" class="btn" aria-pressed="false" title="Mirror the court left to right">Flip ⇆</button>
+      <button id="flipY" class="btn" aria-pressed="false" title="Mirror the court top to bottom">Flip ⇅</button></div>
+    <div class="grp"><span class="lbl">Crew</span>
+      <div class="seg"><button id="crew2" aria-pressed="false">2-person</button><button id="crew3" aria-pressed="true">3-person</button></div>
+      <div class="seg" role="group" aria-label="Official labels"><button id="lblPos" aria-pressed="true" title="Label officials by position: Lead, Center, Trail">L/C/T</button><button id="lblCrew" aria-pressed="false" title="Label officials by crew title: Referee, Umpires">R/U1/U2</button></div></div>
+    <div class="grp"><span class="lbl">PCA</span>
+      <button id="pcaBtn" class="btn" aria-pressed="true">PCA overlay</button>
+      <button id="flipSide" class="btn" title="Move the Lead to the other side of the lane">Lead side ⇆</button>
+      <button id="flipEnd" class="btn" title="Put the overlay at the other basket">Switch end</button>
+      <button id="snapCrew" class="btn" title="Place officials in their PCA starting spots">Set officials</button>
+      <button id="fovAll" class="btn" aria-pressed="false" title="Show or hide every official's field of vision">Vision cones</button></div>
+    <div class="grp fov-grp" id="fovGrp" hidden><span class="lbl" id="fovName">Official</span>
+      <span class="cnt" style="padding-right:2px">Title <span class="seg" role="group" aria-label="Crew title for this official" style="padding:1px"><button id="ttR">R</button><button id="ttU1">U1</button><button id="ttU2">U2</button></span></span>
+      <button id="fovBtn" class="btn" aria-pressed="false">Field of vision</button>
+      <span class="fsw-row" role="group" aria-label="Cone color">
+        <button class="fsw" data-c="#2f9e44" style="background:#2f9e44" aria-label="Green"></button>
+        <button class="fsw" data-c="#e03131" style="background:#e03131" aria-label="Red"></button>
+        <button class="fsw" data-c="#1c7ed6" style="background:#1c7ed6" aria-label="Blue"></button>
+        <button class="fsw" data-c="#f08c00" style="background:#f08c00" aria-label="Orange"></button>
+        <button class="fsw" data-c="#7048e8" style="background:#7048e8" aria-label="Purple"></button>
+        <button class="fsw" data-c="#495057" style="background:#495057" aria-label="Gray"></button></span>
+      <label class="rng" for="fovW">Width <input type="range" id="fovW" min="10" max="180" step="5"><output id="fovWv">60°</output></label>
+      <label class="rng" for="fovL">Length <input type="range" id="fovL" min="4" max="60" step="1"><output id="fovLv">18 ft</output></label>
+      <button id="fovAim" class="btn" title="Point the cone at the basket">Aim at basket</button></div>
+    <div class="grp fov-grp" id="txtGrp" hidden><span class="lbl">Text box</span>
+      <label class="cnt" for="txtSize">Font size <select id="txtSize"></select></label>
+      <span class="fsw-row" role="group" aria-label="Text color">
+        <button class="tsw" data-c="#111111" style="background:#111111" aria-label="Black text"></button>
+        <button class="tsw" data-c="#d62828" style="background:#d62828" aria-label="Red text"></button>
+        <button class="tsw" data-c="#1d4ed8" style="background:#1d4ed8" aria-label="Blue text"></button>
+        <button class="tsw" data-c="#2f9e44" style="background:#2f9e44" aria-label="Green text"></button>
+        <button class="tsw" data-c="#ffffff" style="background:#ffffff" aria-label="White text"></button></span>
+      <button id="txtWrap" class="btn" aria-pressed="true" title="On: words wrap to the box width. Off: each line stays on one line and the box fits it.">Word wrap</button>
+      <div class="seg" role="group" aria-label="Text alignment"><button id="alL" aria-pressed="true" title="Align left">⬅ Left</button><button id="alC" aria-pressed="false" title="Center">Center</button><button id="alR" aria-pressed="false" title="Align right">Right ➡</button></div>
+      <button id="txtBg" class="btn" aria-pressed="true" title="Show a backing box behind the words">Background</button>
+      <button id="txtDel" class="btn">Delete text</button></div>
+    <div class="grp"><span class="lbl">Players</span>
+      <label class="cnt" for="homeN"><span class="dot home"></span>Home <select id="homeN"></select></label>
+      <label class="cnt" for="visN"><span class="dot vis"></span>Visitor <select id="visN"></select></label>
+      <label class="cnt" for="coachN"><span class="dot coach"></span>Coaches <select id="coachN"><option value="0">0</option><option value="1">1</option><option value="2">2</option></select></label>
+      <button id="ballBtn" class="btn" aria-pressed="true">Ball</button></div>
+    <div class="grp"><span class="lbl">Tool</span>
+      <button id="addText" class="btn" title="Add a text box to the board">+ Text</button>
+      <div class="seg"><button id="tMove" aria-pressed="true">Move</button><button id="tPen" aria-pressed="false">Pen</button><button id="tArrow" aria-pressed="false">Arrow</button><button id="tErase" aria-pressed="false">Eraser</button></div>
+      <button class="sw" data-c="#d62828" style="background:#d62828" aria-label="Red marker" aria-pressed="true"></button>
+      <button class="sw" data-c="#1d4ed8" style="background:#1d4ed8" aria-label="Blue marker" aria-pressed="false"></button>
+      <button class="sw" data-c="#111111" style="background:#111111" aria-label="Black marker" aria-pressed="false"></button></div>
+    <div class="grp"><span class="lbl">Edit</span>
+      <button id="clearInk" class="btn">Erase ink</button>
+      <button id="resetBtn" class="btn">Reset</button>
+      <label class="lbl" for="magLabel" style="margin-left:4px">Label</label>
+      <input id="magLabel" class="lab-in" maxlength="3" disabled aria-label="Label for selected player" placeholder="–"></div>
+  </div>
+
+  <div class="stage" id="stage">
+    <canvas id="board" aria-label="Basketball court magnetic board"></canvas>
+    <textarea id="txtEd" class="txt-ed" hidden spellcheck="true" placeholder="Type your note" aria-label="Text box"></textarea>
+    <div class="hint" id="hint">Drag magnets · tap a player to relabel</div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+<div class="modal" id="modal" hidden>
+  <div class="card">
+    <img id="modalImg" alt="Board image">
+    <p>Press and hold the image (phone/tablet) or right-click it (computer) and choose Save Image.</p>
+    <button class="btn" id="modalClose">Close</button>
+  </div>
+</div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const cv=$("board"), ctx=cv.getContext("2d"), stage=$("stage");
+const COL={court:"#fbfaf5",oob:"#e4e8ec",paint:"#dfe8f3",line:"#1b2733",
+  L:"#d98200",T:"#2563eb",C:"#15913f"};
+const R_FT=1.6, BALL_FT=1.05, KEY="pregame-board-v1";
+
+/* ---------- state ---------- */
+function local(d,w,st){ // (distance from baseline, distance from lead's sideline) -> court feet
+  return {x: st.end?84-d:d, y: st.lead?50-w:w};
+}
+function defaultMagnets(st){
+  const m=[];
+  const home=[[30,25],[21,7],[21,43],[5,17],[5,33]], vis=[[25,25],[17,13],[17,37],[7,21],[7,29]];
+  home.forEach((p,i)=>{const q=local(p[0],p[1],st);m.push({id:"h"+i,type:"home",label:String([1,2,3,4,5][i]),x:q.x,y:q.y});});
+  vis.forEach((p,i)=>{const q=local(p[0],p[1],st);m.push({id:"v"+i,type:"visitor",label:String([1,2,3,4,5][i]),x:q.x,y:q.y});});
+  ["L","C","T"].forEach(k=>m.push({id:k,type:"official",label:k,x:0,y:0}));
+  const b=local(31.5,27,st); m.push({id:"ball",type:"ball",label:"",x:b.x,y:b.y});
+  return m;
+}
+function freshState(prev){
+  const st={court:"half",crew:3,pca:true,lead:0,end:0,homeN:5,visN:5,ball:true,ink:[],magnets:[],title:prev?prev.title:""};
+  if(prev){st.court=prev.court;st.crew=prev.crew;st.pca=prev.pca;st.homeN=prev.homeN??5;st.visN=prev.visN??5;st.ball=prev.ball!==false;}
+  st.end=0; st.magnets=defaultMagnets(st); placeCrew(st); ensureCoaches(st); return st;
+}
+/* coaches stand in the coaching box off the bench sideline (y=0), on their own bench's half */
+function coachSpot(st,team,i){
+  const homeLeft=!st.benchSwap, left=(team==="home")===homeLeft;
+  if(st.court==="half") return {x:left?22-i*5:38+i*5,y:-2.5}; // half court: the far bench's coaches wait near the division line
+  return {x:left?22-i*5:62+i*5,y:-2.5};
+}
+function placeCoaches(st){ st.magnets.forEach(m=>{ if(m.type!=="coach")return; const p=coachSpot(st,m.team,+m.id.slice(2)); m.x=p.x; m.y=p.y; }); }
+function ensureCoaches(st){
+  ["home","visitor"].forEach(team=>[0,1].forEach(i=>{
+    const id=(team==="home"?"hc":"vc")+i;
+    if(st.magnets.some(m=>m.id===id))return;
+    const p=coachSpot(st,team,i);
+    st.magnets.push({id,type:"coach",team,label:i?"AC":"HC",x:p.x,y:p.y});
+  }));
+}
+function crewSpots(st){
+  return st.crew===3
+   ? {L:[-2.5,16],T:[30,-2.5],C:[19,52.5]}
+   : {L:[-2.5,16],T:[30,52.5]};
+}
+function placeCrew(st){
+  const sp=crewSpots(st);
+  st.magnets.forEach(m=>{ if(m.type==="official"&&sp[m.id]){const q=local(sp[m.id][0],sp[m.id][1],st);m.x=q.x;m.y=q.y; if(m.fov)m.fov.ang=aimAng(m,st);} });
+}
+/* field of vision: angle (radians, court space), width (degrees), length (feet) */
+const FOV_DEF={L:{color:"#2f9e44",width:55,len:16},C:{color:"#e03131",width:45,len:20},T:{color:"#1c7ed6",width:70,len:22}};
+function aimAng(m,st){const b={x:st.end?84-9:9,y:25}; return Math.atan2(b.y-m.y,b.x-m.x);}
+function fovOf(m,st){ if(!m.fov){const d=FOV_DEF[m.id]||FOV_DEF.T; m.fov={on:false,color:d.color,width:d.width,len:d.len,ang:aimAng(m,st)};} return m.fov; }
+let S;
+try{const raw=localStorage.getItem(KEY); if(raw){S=JSON.parse(raw); if(!S||!Array.isArray(S.magnets))S=null;}}catch(e){S=null}
+if(!S) S=freshState(); else ensureCoaches(S);
+
+let undo=[], tool="move", color="#d62828", selected=null;
+function snap(){return JSON.stringify(S)}
+let redo=[];
+function histBtns(){$("undoBtn").disabled=!undo.length; $("redoBtn").disabled=!redo.length;}
+function pushUndo(s){undo.push(s); if(undo.length>60)undo.shift(); redo=[]; histBtns();}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+/* ---------- layout ---------- */
+let L=null, dpr=1;
+// the scorer's table and team benches sit beyond the y=0 sideline, so that margin grows when they are shown
+function hasTable(st){return st.court==="full"&&!!st.table;}
+function bounds(st){return {x0:-5,x1:st.court==="half"?47:89,y0:hasTable(st)?-14:-5,y1:55}}
+function makeLayout(W,H,st,pad){
+  const {x0,x1,y0,y1}=bounds(st), Lx=x1-x0, Ly=y1-y0;
+  const sL=Math.min((W-2*pad)/Lx,(H-2*pad)/Ly), sP=Math.min((W-2*pad)/Ly,(H-2*pad)/Lx);
+  const portrait=st.orient==="up"?true:st.orient==="side"?false:sP>sL*1.05, s=portrait?sP:sL;
+  const w=(portrait?Ly:Lx)*s, h=(portrait?Lx:Ly)*s;
+  return {s,portrait,x0,x1,y0,y1,ox:(W-w)/2,oy:(H-h)/2,W,H,w,h,fx:!!st.flipX,fy:!!st.flipY,table:hasTable(st),swap:!!st.benchSwap};
+}
+// fx mirrors the whole drawing left-to-right on screen (text and magnets stay readable)
+function toS(x,y,l){l=l||L; const p=l.portrait?[l.ox+(y-l.y0)*l.s,l.oy+(x-l.x0)*l.s]:[l.ox+(x-l.x0)*l.s,l.oy+(y-l.y0)*l.s]; if(l.fx)p[0]=2*l.ox+l.w-p[0]; if(l.fy)p[1]=2*l.oy+l.h-p[1]; return p;}
+function toC(px,py,l){l=l||L; if(l.fx)px=2*l.ox+l.w-px; if(l.fy)py=2*l.oy+l.h-py; return l.portrait?{x:(py-l.oy)/l.s+l.x0,y:(px-l.ox)/l.s+l.y0}:{x:(px-l.ox)/l.s+l.x0,y:(py-l.oy)/l.s+l.y0};}
+function feet(c,l,k){
+  let a,b,cc,d,e,f;
+  if(l.portrait){a=0;b=l.s;cc=l.s;d=0;e=l.ox-l.y0*l.s;f=l.oy-l.x0*l.s;}
+  else {a=l.s;b=0;cc=0;d=l.s;e=l.ox-l.x0*l.s;f=l.oy-l.y0*l.s;}
+  if(l.fx){a=-a;cc=-cc;e=2*l.ox+l.w-e;}
+  if(l.fy){b=-b;d=-d;f=2*l.oy+l.h-f;}
+  c.setTransform(a*k,b*k,cc*k,d*k,e*k,f*k);
+}
+
+/* ---------- drawing ---------- */
+/* scorer's table at midcourt and the two team benches, all off the y=0 sideline */
+function drawTable(c,l,k){
+  feet(c,l,k);
+  const lw=Math.max(0.12,1.2/l.s);
+  const homeLeft=!l.swap;
+  const items=[
+    {x:33,y:-9.5,w:18,h:3.5,fill:"#2b3a4a",stroke:"#14202c",text:"SCORER'S TABLE",tc:"#ffffff"},
+    {x:homeLeft?9:56,y:-10.5,w:19,h:3.5,fill:"#ffffff",stroke:"#1b2733",text:"HOME BENCH",tc:"#1b2733"},
+    {x:homeLeft?56:9,y:-10.5,w:19,h:3.5,fill:"#7d1d2c",stroke:"#3e0b14",text:"VISITOR BENCH",tc:"#ffffff"}];
+  items.forEach(it=>{ c.fillStyle=it.fill; c.fillRect(it.x,it.y,it.w,it.h); c.lineWidth=lw; c.strokeStyle=it.stroke; c.strokeRect(it.x,it.y,it.w,it.h); });
+  // chairs along each bench, facing the court
+  c.fillStyle="#8d98a5";
+  [homeLeft?9:56,homeLeft?56:9].forEach(bx=>{ for(let i=0;i<8;i++) c.fillRect(bx+0.8+i*2.3,-6.6,1.6,1.1); });
+  c.setTransform(k,0,0,k,0,0);
+  items.forEach(it=>{
+    const [ax,ay]=toS(it.x,it.y,l), [bx,by]=toS(it.x+it.w,it.y+it.h,l);
+    const cx=(ax+bx)/2, cy=(ay+by)/2, bw=Math.abs(bx-ax), bh=Math.abs(by-ay);
+    const vertical=bh>bw;
+    let fs=Math.min(Math.min(bw,bh)*.55,(vertical?bh:bw)*.9/(it.text.length*.56));
+    if(fs<6)return;
+    c.save(); c.translate(cx,cy); if(vertical)c.rotate(-Math.PI/2);
+    c.font=`700 ${fs}px "Saira Condensed","Arial Narrow",sans-serif`; c.textAlign="center"; c.textBaseline="middle";
+    c.fillStyle=it.tc; c.fillText(it.text,0,fs*.05); c.restore();
+  });
+}
+function drawCourt(c,l,k){
+  feet(c,l,k);
+  const lw=Math.max(0.17,1.6/l.s);
+  c.save(); c.beginPath(); c.rect(l.x0,l.y0,l.x1-l.x0,l.y1-l.y0); c.clip();
+  c.fillStyle=COL.oob; c.fillRect(l.x0,l.y0,l.x1-l.x0,l.y1-l.y0);
+  c.fillStyle=COL.court; c.fillRect(0,0,84,50);
+  c.strokeStyle=COL.line; c.lineWidth=lw; c.fillStyle=COL.line;
+  // center circle
+  c.fillStyle=COL.paint; c.beginPath(); c.arc(42,25,6,0,Math.PI*2); c.fill(); c.stroke();
+  c.beginPath(); c.moveTo(42,0); c.lineTo(42,50); c.stroke();
+  [0,1].forEach(e=>{
+    const X=d=>e?84-d:d, sg=e?-1:1;
+    c.fillStyle=COL.paint; c.fillRect(Math.min(X(0),X(19)),19,19,12);
+    c.strokeRect(Math.min(X(0),X(19)),19,19,12);
+    // lane spaces: block at 7-8 ft, marks at 11, 14, 17
+    c.fillStyle=COL.line;
+    [[7,1],[11,.17],[14,.17],[17,.17]].forEach(([d,len])=>{
+      const xa=Math.min(X(d),X(d+len));
+      c.fillRect(xa,18.33,len,0.67); c.fillRect(xa,31,len,0.67);
+    });
+    // free-throw circle: solid half toward midcourt, dashed half in the lane
+    const a0=e?Math.PI/2:-Math.PI/2;
+    c.beginPath(); c.arc(X(19),25,6,a0,a0+Math.PI); c.stroke();
+    c.save(); c.setLineDash([1.2,1.0]); c.beginPath(); c.arc(X(19),25,6,a0+Math.PI,a0+2*Math.PI); c.stroke(); c.restore();
+    // three-point line: 19'9" from basket centre, straight to the end line
+    const bx=X(5.25);
+    c.beginPath(); c.moveTo(X(0),5.25); c.lineTo(bx,5.25);
+    c.arc(bx,25,19.75,-sg*Math.PI/2+(e?Math.PI:0)+(e?0:0), e?Math.PI/2:Math.PI/2, e?true:false);
+    c.lineTo(X(0),44.75); c.stroke();
+    // backboard and ring
+    c.lineWidth=lw*1.8; c.beginPath(); c.moveTo(X(4),22); c.lineTo(X(4),28); c.stroke(); c.lineWidth=lw;
+    c.beginPath(); c.moveTo(X(4),25); c.lineTo(X(4.5),25); c.stroke();
+    c.strokeStyle="#d9480f"; c.beginPath(); c.arc(bx,25,0.75,0,Math.PI*2); c.stroke(); c.strokeStyle=COL.line;
+    // 28-ft coaching box marks on the team-bench sideline
+    if(l.table){ c.beginPath(); c.moveTo(X(28),0); c.lineTo(X(28),-2); c.stroke(); }
+    else { c.beginPath(); c.moveTo(X(28),50); c.lineTo(X(28),52); c.stroke(); }
+  });
+  // boundary lines: drawn heavy and set just outside the playing court (lines are out of bounds)
+  const bw=Math.max(0.6,4.5/l.s); c.lineWidth=bw; c.strokeStyle=COL.line;
+  c.strokeRect(-bw/2,-bw/2,84+bw,50+bw);
+  c.restore();
+}
+// 3-point line on the Lead's side, from the end line to FT line extended, as (d,w) points
+function arc3(){const p=[[5.25,5.25]]; for(let i=1;i<=12;i++){const d=5.25+(19-5.25)*i/12; p.push([d,25-Math.sqrt(19.75*19.75-(d-5.25)**2)]);} return p;}
+function zones(st){
+  const t=st.crew===3
+   ? [ // IAABO Co3: Lead = end line to FT line extended, Lead's sideline to the middle of the lane;
+       // Trail = above FT line extended, Trail's sideline to the far lane line;
+       // Center = far half of the lane below FT line extended, plus far lane line to Center's sideline, end line to division line
+      // the Trail also takes the area outside the 3-point line on the Lead/Trail side, below FT line extended
+      {k:"L",name:"LEAD",poly:[[0,25],[0,5.25]].concat(arc3(),[[19,25]]),lab:[11,17]},
+      {k:"T",name:"TRAIL",poly:[[0,0],[42,0],[42,31],[19,31]].concat(arc3().reverse(),[[0,5.25]]),lab:[31,15]},
+      {k:"C",name:"CENTER",poly:[[0,25],[19,25],[19,31],[42,31],[42,50],[0,50]],lab:[28,41]}]
+   : [{k:"L",name:"LEAD",poly:[[0,0],[19,0],[19,31],[0,31]],lab:[11,8]},
+      {k:"T",name:"TRAIL",poly:[[0,31],[0,50],[42,50],[42,0],[19,0],[19,31]],lab:[31,37]}];
+  return t.map(z=>({...z,pts:z.poly.map(p=>local(p[0],p[1],st)),lp:local(z.lab[0],z.lab[1],st)}));
+}
+function drawPCA(c,l,k,st){
+  const zs=zones(st);
+  zs.forEach(z=>{
+    feet(c,l,k);
+    c.beginPath(); z.pts.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y)); c.closePath();
+    c.globalAlpha=.2; c.fillStyle=COL[z.k]; c.fill(); c.globalAlpha=.9;
+    c.setLineDash([0.9,0.6]); c.lineWidth=Math.max(0.22,2/l.s); c.strokeStyle=COL[z.k]; c.stroke(); c.setLineDash([]); c.globalAlpha=1;
+  });
+  c.setTransform(k,0,0,k,0,0);
+  zs.forEach(z=>{
+    const [sx,sy]=toS(z.lp.x,z.lp.y,l);
+    const fs=Math.max(13,2.3*l.s);
+    c.font=`700 ${fs}px "Saira Condensed","Arial Narrow",sans-serif`; c.textAlign="center"; c.textBaseline="middle";
+    c.globalAlpha=.85; c.fillStyle=COL[z.k]; c.fillText(z.name,sx,sy); c.globalAlpha=1;
+  });
+}
+function drawInk(c,l,k,st,extra){
+  feet(c,l,k); c.lineCap="round"; c.lineJoin="round";
+  const all=extra?st.ink.concat([extra]):st.ink;
+  all.forEach(s=>{
+    c.strokeStyle=s.color; c.fillStyle=s.color; c.lineWidth=Math.max(0.35,3/l.s);
+    if(s.kind==="pen"){ c.beginPath(); s.pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])); if(s.pts.length===1)c.lineTo(s.pts[0][0]+.01,s.pts[0][1]); c.stroke(); }
+    else{
+      const [ax,ay]=s.a,[bx,by]=s.b, ang=Math.atan2(by-ay,bx-ax), hl=Math.max(1.6,14/l.s);
+      if(Math.hypot(bx-ax,by-ay)<0.3)return;
+      c.beginPath(); c.moveTo(ax,ay); c.lineTo(bx-Math.cos(ang)*hl*.6,by-Math.sin(ang)*hl*.6); c.stroke();
+      c.beginPath(); c.moveTo(bx,by);
+      c.lineTo(bx-hl*Math.cos(ang-.45),by-hl*Math.sin(ang-.45));
+      c.lineTo(bx-hl*Math.cos(ang+.45),by-hl*Math.sin(ang+.45)); c.closePath(); c.fill();
+    }
+  });
+}
+function drawFov(c,l,k,st){
+  st.magnets.forEach(m=>{
+    if(m.type!=="official"||!visible(m,st)||!m.fov||!m.fov.on)return;
+    const f=m.fov, h=f.width*Math.PI/360;
+    feet(c,l,k);
+    c.beginPath(); c.moveTo(m.x,m.y); c.arc(m.x,m.y,f.len,f.ang-h,f.ang+h); c.closePath();
+    c.globalAlpha=.42; c.fillStyle=f.color; c.fill();
+    c.globalAlpha=.8; c.lineWidth=Math.max(0.15,1.5/l.s); c.strokeStyle=f.color; c.stroke(); c.globalAlpha=1;
+  });
+}
+function fovTip(m){const f=m.fov; return {x:m.x+Math.cos(f.ang)*f.len,y:m.y+Math.sin(f.ang)*f.len};}
+function drawFovHandle(c,l,k,st,id){
+  const m=st.magnets.find(x=>x.id===id); if(!m||m.type!=="official"||!m.fov||!m.fov.on||!visible(m,st))return;
+  const t=fovTip(m), [x,y]=toS(t.x,t.y,l);
+  c.setTransform(k,0,0,k,0,0);
+  c.beginPath(); c.arc(x,y,11,0,Math.PI*2); c.fillStyle="#fff"; c.fill(); c.lineWidth=3; c.strokeStyle=m.fov.color; c.stroke();
+  c.beginPath(); c.arc(x,y,4,0,Math.PI*2); c.fillStyle=m.fov.color; c.fill();
+}
+function visible(m,st){
+  if(m.type==="official") return st.crew===3||m.id!=="C";
+  if(m.type==="ball") return st.ball!==false;
+  if(m.type==="coach") return +m.id.slice(2) < (st.coachN||0);
+  const n=m.type==="home"?(st.homeN??5):(st.visN??5);
+  return +m.id.slice(1) < n;
+}
+function radius(m,l,minPx){return Math.max((m.type==="ball"?BALL_FT:R_FT)*l.s, m.type==="ball"?minPx*.7:minPx);}
+// coaches are rounded squares so they read differently from players
+function shapePath(c,m,x,y,r){ c.beginPath();
+  if(m.type==="coach"){ const h=r*.92; if(c.roundRect)c.roundRect(x-h,y-h,2*h,2*h,r*.3); else c.rect(x-h,y-h,2*h,2*h); }
+  else c.arc(x,y,r,0,Math.PI*2); }
+function drawMagnets(c,l,k,st,minPx,sel){
+  c.setTransform(k,0,0,k,0,0);
+  st.magnets.forEach(m=>{
+    if(!visible(m,st))return;
+    const [x,y]=toS(m.x,m.y,l), r=radius(m,l,minPx);
+    c.save();
+    c.shadowColor="rgba(0,0,0,.35)"; c.shadowBlur=r*.35; c.shadowOffsetY=r*.12;
+    const coach=m.type==="coach", vis=m.type==="visitor"||(coach&&m.team==="visitor");
+    shapePath(c,m,x,y,r);
+    c.fillStyle= vis?"#7d1d2c": m.type==="ball"?"#e8711c":"#ffffff";
+    c.fill(); c.restore();
+    if(m.type==="official"){
+      c.save(); c.beginPath(); c.arc(x,y,r,0,Math.PI*2); c.clip();
+      const sw=r/3; c.fillStyle="#111";
+      for(let i=-4;i<=4;i+=2) c.fillRect(x+i*sw/2-sw/4,y-r,sw/2,2*r);
+      c.restore();
+      // inner badge takes the official's PCA color: Lead amber, Trail blue, Center green
+      c.beginPath(); c.arc(x,y,r*.6,0,Math.PI*2); c.fillStyle=COL[m.id]||"#fff"; c.fill();
+      c.lineWidth=Math.max(1,r*.08); c.strokeStyle="#111"; c.stroke();
+    }
+    shapePath(c,m,x,y,r);
+    c.lineWidth=Math.max(1.5,r*(coach?.16:.12));
+    c.strokeStyle= vis?"#3e0b14": m.type==="home"||coach?"#1b2733": m.type==="ball"?"#7a3206":"#111"; c.stroke();
+    if(m.type==="ball"){
+      c.save(); c.beginPath(); c.arc(x,y,r,0,Math.PI*2); c.clip(); c.lineWidth=Math.max(1,r*.1); c.strokeStyle="#5a2504";
+      c.beginPath(); c.moveTo(x-r,y); c.lineTo(x+r,y); c.moveTo(x,y-r); c.lineTo(x,y+r); c.stroke();
+      c.beginPath(); c.arc(x-r*1.25,y,r*.95,-.9,.9); c.stroke(); c.beginPath(); c.arc(x+r*1.25,y,r*.95,Math.PI-.9,Math.PI+.9); c.stroke(); c.restore();
+    } else {
+      const lab=m.type==="official"?offText(m,st):m.label;
+      const fs=m.type==="official"?(lab.length>1?r*.6:r*.78):coach?r*.78:(m.label.length>2?r*.85:r*1.05);
+      c.font=`700 ${fs}px "Saira Condensed","Arial Narrow",sans-serif`; c.textAlign="center"; c.textBaseline="middle";
+      c.fillStyle= vis||m.type==="official"?"#fff":"#111"; c.fillText(lab,x,y+fs*.05);
+    }
+    if(sel===m.id){ shapePath(c,m,x,y,r+4); c.lineWidth=2.5; c.strokeStyle="#ffd43b"; c.stroke(); }
+  });
+}
+/* ---------- text boxes: anchored at their top-left corner in court feet; size and width scale with the board ---------- */
+function textGeom(c,t,l,minFs){
+  const fs=Math.max(minFs||0,t.size*l.s), pad=fs*.45;
+  c.font=`600 ${fs}px "Barlow",system-ui,sans-serif`;
+  const lines=[], src=(t.text||"").split("\n"), mw=s=>c.measureText(s).width;
+  let w;
+  if(t.wrap===false){
+    src.forEach(p=>lines.push(p));
+    w=Math.max(fs*3, Math.max(0,...lines.map(mw), (t.text||"").trim()?0:mw("Type your note"))+2*pad);
+  } else {
+    w=Math.max(fs*3,t.w*l.s); const avail=w-2*pad;
+    src.forEach(par=>{ const words=par.split(/\s+/).filter(Boolean); if(!words.length){lines.push("");return;}
+      let cur="";
+      words.forEach(wd=>{
+        // break a single word that is wider than the box
+        while(mw(wd)>avail&&wd.length>1){ let n=wd.length-1; while(n>1&&mw(wd.slice(0,n))>avail)n--; if(cur){lines.push(cur);cur="";} lines.push(wd.slice(0,n)); wd=wd.slice(n); }
+        const tryL=cur?cur+" "+wd:wd; if(cur&&mw(tryL)>avail){lines.push(cur);cur=wd;} else cur=tryL; });
+      lines.push(cur); });
+  }
+  const [x,y]=toS(t.x,t.y,l), hc=Math.max(1,lines.length)*fs*1.25+2*pad, h=Math.max(hc,(t.h||0)*l.s);
+  return {x,y,w,h,hc,fs,pad,lines};
+}
+// resize grips on the box: four corners (diagonal) and four edge midpoints
+function handlePts(g){const x0=g.x-3,y0=g.y-3,x1=g.x+g.w+3,y1=g.y+g.h+3,xm=(x0+x1)/2,ym=(y0+y1)/2;
+  return [[x0,y0,"nw"],[xm,y0,"n"],[x1,y0,"ne"],[x1,ym,"e"],[x1,y1,"se"],[xm,y1,"s"],[x0,y1,"sw"],[x0,ym,"w"]];}
+const PT_FT=1.6/12, FONT_PTS=[8,9,10,11,12,14,16,18,20,24,28,32,36,48,60,72];
+function ptOf(t){return Math.round(t.size/PT_FT);}
+function isLight(hex){const n=parseInt(hex.slice(1),16);return ((n>>16)*299+((n>>8)&255)*587+(n&255)*114)/1000>170;}
+function drawTexts(c,l,k,st,minFs,sel,editingId){
+  (st.texts||[]).forEach(t=>{
+    const empty=!(t.text||"").trim(); if(empty&&sel!==t.id)return;
+    c.setTransform(k,0,0,k,0,0);
+    const g=textGeom(c,t,l,minFs);
+    if(t.bg!==false){ c.save(); c.shadowColor="rgba(0,0,0,.25)"; c.shadowBlur=g.fs*.4; c.shadowOffsetY=g.fs*.1;
+      c.fillStyle=isLight(t.color)?"rgba(20,28,38,.88)":"rgba(255,255,255,.94)";
+      c.beginPath(); c.roundRect?c.roundRect(g.x,g.y,g.w,g.h,g.fs*.3):c.rect(g.x,g.y,g.w,g.h); c.fill(); c.restore(); }
+    const al=t.align||"left", tx=al==="center"?g.x+g.w/2:al==="right"?g.x+g.w-g.pad:g.x+g.pad;
+    c.fillStyle=empty?"#8a94a0":t.color; c.textBaseline="top"; c.textAlign=al;
+    if(t.id!==editingId) (empty?["Type your note"]:g.lines).forEach((ln,i)=>c.fillText(ln,tx,g.y+g.pad+i*g.fs*1.25+g.fs*.08));
+    c.textAlign="left";
+    if(sel===t.id){
+      c.setLineDash([5,4]); c.lineWidth=1.5; c.strokeStyle="#ffd43b"; c.strokeRect(g.x-3,g.y-3,g.w+6,g.h+6); c.setLineDash([]);
+      handlePts(g).forEach(([hx,hy,id])=>{ const r=id.length===2?6:5;
+        c.fillStyle="#fff"; c.fillRect(hx-r,hy-r,2*r,2*r); c.lineWidth=2; c.strokeStyle="#1b2733"; c.strokeRect(hx-r,hy-r,2*r,2*r); });
+    }
+  });
+}
+function render(c,l,k,st,opts){
+  opts=opts||{};
+  c.setTransform(k,0,0,k,0,0);
+  c.fillStyle=opts.bg||"#3a4553"; c.fillRect(0,0,l.W,l.H);
+  drawCourt(c,l,k);
+  if(l.table) drawTable(c,l,k);
+  if(st.pca) drawPCA(c,l,k,st);
+  drawFov(c,l,k,st);
+  drawInk(c,l,k,st,opts.live);
+  drawMagnets(c,l,k,st,opts.minPx||0,opts.sel);
+  drawTexts(c,l,k,st,opts.minPx?11:0,opts.sel,opts.editing);
+  if(opts.sel) drawFovHandle(c,l,k,st,opts.sel);
+}
+
+let live=null;
+function draw(){ if(!L)return; render(ctx,L,dpr,S,{live,minPx:15,sel:selected,editing}); if(editing)placeEditor(); }
+/* typing happens right in the box: a textarea is laid exactly over the selected text box */
+let editing=null, edBefore=null;
+function placeEditor(){
+  const t=(S.texts||[]).find(x=>x.id===editing), ed=$("txtEd"); if(!t||!L)return;
+  const g=textGeom(ctx,t,L,11);
+  Object.assign(ed.style,{left:(g.x+g.pad)+"px",top:(g.y+g.pad)+"px",width:Math.max(20,g.w-2*g.pad)+"px",
+    height:Math.max(g.fs*1.25,g.h-2*g.pad)+"px",fontSize:g.fs+"px",lineHeight:(g.fs*1.25)+"px",
+    color:t.color,textAlign:t.align||"left",whiteSpace:t.wrap===false?"pre":"pre-wrap"});
+}
+function startEdit(t){
+  if(editing===t.id)return; if(editing)stopEdit();
+  editing=t.id; edBefore=snap(); const ed=$("txtEd"); ed.value=t.text||""; ed.hidden=false;
+  draw(); ed.focus({preventScroll:true}); try{ed.setSelectionRange(ed.value.length,ed.value.length);}catch(e){}
+}
+function stopEdit(){
+  if(!editing)return; const t=(S.texts||[]).find(x=>x.id===editing); editing=null; $("txtEd").hidden=true;
+  if(t&&!(t.text||"").trim()){ S.texts.splice(S.texts.indexOf(t),1); if(selected===t.id)select(null); }
+  const now=snap();
+  if(undo.length&&undo[undo.length-1]===now){ undo.pop(); histBtns(); }
+  else if(edBefore&&edBefore!==now){ pushUndo(edBefore); }
+  edBefore=null; persist(); draw();
+}
+function resize(){
+  const r=stage.getBoundingClientRect(); const W=Math.max(50,cv.clientWidth), H=Math.max(50,cv.clientHeight);
+  dpr=Math.min(3,window.devicePixelRatio||1);
+  cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
+  L=makeLayout(W,H,S,8); draw();
+}
+new ResizeObserver(resize).observe(stage);
+
+/* ---------- interaction ---------- */
+let drag=null, pid=null, before=null, fovDrag=null, tdrag=null;
+function selText(){return (S.texts||[]).find(t=>t.id===selected)||null;}
+function gripAt(g,px,py){ for(const [hx,hy,id] of handlePts(g)) if(Math.abs(px-hx)<=13&&Math.abs(py-hy)<=13) return id; return null; }
+const GRIP_CUR={n:"ns-resize",s:"ns-resize",e:"ew-resize",w:"ew-resize",ne:"nesw-resize",sw:"nesw-resize",nw:"nwse-resize",se:"nwse-resize"};
+cv.addEventListener("pointermove",e=>{ if(pid!==null||!L||e.pointerType==="touch"||tool!=="move")return;
+  const t=selText(); let cur="grab";
+  if(t){ const [px,py]=pt(e), g=textGeom(ctx,t,L,11), gr=gripAt(g,px,py); if(gr)cur=GRIP_CUR[gr]; else if(hitText(px,py)===t)cur="move"; }
+  cv.style.cursor=cur; });
+function hitText(px,py){ const ts=S.texts||[];
+  for(let i=ts.length-1;i>=0;i--){const t=ts[i]; if(!(t.text||"").trim()&&t.id!==selected)continue; const g=textGeom(ctx,t,L,11);
+    if(px>=g.x-4&&px<=g.x+g.w+4&&py>=g.y-4&&py<=g.y+g.h+4)return t;} return null; }
+function pt(e){const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];}
+function hit(px,py){
+  for(let i=S.magnets.length-1;i>=0;i--){const m=S.magnets[i]; if(!visible(m,S))continue;
+    const [x,y]=toS(m.x,m.y), r=radius(m,L,15)+6; if((px-x)**2+(py-y)**2<=r*r) return m;}
+  return null;
+}
+function clampC(p){const b=bounds(S);return {x:Math.min(b.x1-0.5,Math.max(b.x0+0.5,p.x)),y:Math.min(b.y1-0.5,Math.max(b.y0+0.5,p.y))};}
+cv.addEventListener("pointerdown",e=>{
+  if(pid!==null)return; pid=e.pointerId; cv.setPointerCapture(pid);
+  if(editing)stopEdit();
+  const [px,py]=pt(e), c=clampC(toC(px,py)); before=snap();
+  if(tool==="move"||tool==="erase"){
+    const st0=selText();
+    if(tool==="move"&&st0){ const g=textGeom(ctx,st0,L,11);
+      const hh=gripAt(g,px,py);
+      if(hh){ tdrag={t:st0,mode:"resize",grip:hh,sx:px,sy:py,r:{x:g.x,y:g.y,w:g.w,h:g.h,hc:g.hc,fs:g.fs}}; draw(); return; } }
+    const th=hitText(px,py);
+    if(th&&tool==="erase"){ S.texts.splice(S.texts.indexOf(th),1); select(null); draw(); return; }
+    if(th){ const [ax,ay]=toS(th.x,th.y); tdrag={t:th,mode:"move",dx:ax-px,dy:ay-py,moved:false}; select(th.id); draw(); return; }
+  }
+  const so=S.magnets.find(x=>x.id===selected);
+  if(tool==="move"&&so&&so.type==="official"&&so.fov&&so.fov.on&&visible(so,S)){
+    const t=fovTip(so), [tx,ty]=toS(t.x,t.y);
+    if((px-tx)**2+(py-ty)**2<=22*22){ fovDrag=so; draw(); return; }
+  }
+  if(tool==="move"){
+    const m=hit(px,py);
+    if(m){ const [mx,my]=toS(m.x,m.y); drag={m,dx:mx-px,dy:my-py,moved:false};
+      S.magnets.splice(S.magnets.indexOf(m),1); S.magnets.push(m); select(m.id); }
+    else select(null);
+  } else if(tool==="erase"){ eraseAt(px,py); }
+  else if(tool==="pen"){ live={kind:"pen",color,pts:[[c.x,c.y]]}; }
+  else { live={kind:"arrow",color,a:[c.x,c.y],b:[c.x,c.y]}; }
+  draw();
+});
+cv.addEventListener("pointermove",e=>{
+  if(e.pointerId!==pid)return; const [px,py]=pt(e);
+  if(tdrag){ const t=tdrag.t;
+    if(tdrag.mode==="resize"){ const r=tdrag.r, gr=tdrag.grip, dx=px-tdrag.sx, dy=py-tdrag.sy;
+      let x=r.x,y=r.y,w=r.w,h=r.h; const minW=Math.max(r.fs*3,30);
+      if(gr.includes("e")) w=Math.max(minW,r.w+dx);
+      if(gr.includes("w")){ w=Math.max(minW,r.w-dx); x=r.x+r.w-w; }
+      if(gr.includes("s")) h=Math.max(r.hc,r.h+dy);
+      if(gr.includes("n")){ h=Math.max(r.hc,r.h-dy); y=r.y+r.h-h; }
+      if(gr.includes("e")||gr.includes("w")){ if(t.wrap===false){t.wrap=true; fillText();} t.w=Math.min(84,w/L.s); }
+      if(gr.includes("n")||gr.includes("s")) t.h=h/L.s;
+      const c=clampC(toC(x,y)); t.x=c.x; t.y=c.y; }
+    else { const c=clampC(toC(px+tdrag.dx,py+tdrag.dy)); t.x=c.x; t.y=c.y; tdrag.moved=true; }
+    draw(); return; }
+  if(tool==="erase"&&e.buttons){ eraseAt(px,py); return; }
+  if(fovDrag){ const c=toC(px,py), f=fovDrag.fov;
+    f.ang=Math.atan2(c.y-fovDrag.y,c.x-fovDrag.x); f.len=Math.round(Math.min(60,Math.max(4,Math.hypot(c.x-fovDrag.x,c.y-fovDrag.y))));
+    fillFov(); draw(); return; }
+  if(drag){ const c=clampC(toC(px+drag.dx,py+drag.dy)); drag.m.x=c.x; drag.m.y=c.y; drag.moved=true; draw(); }
+  else if(live){ const c=clampC(toC(px,py));
+    if(live.kind==="pen"){const q=live.pts[live.pts.length-1]; if(Math.hypot(q[0]-c.x,q[1]-c.y)*L.s>2) live.pts.push([c.x,c.y]);}
+    else live.b=[c.x,c.y]; draw(); }
+});
+function endPtr(e){
+  if(e.pointerId!==pid)return; pid=null;
+  if(tdrag){ const td=tdrag; tdrag=null; if(snap()!==before){pushUndo(before);persist();}
+    if(td.mode==="move"&&!td.moved&&tool==="move"){ draw(); startEdit(td.t); return; } }
+  else if(fovDrag){ fovDrag=null; if(snap()!==before){pushUndo(before);persist();} }
+  else if(tool==="erase"){ if(snap()!==before){pushUndo(before);persist();} }
+  else if(drag){ if(drag.moved){pushUndo(before);persist();} drag=null; }
+  else if(live){ const ok=live.kind==="pen"||Math.hypot(live.b[0]-live.a[0],live.b[1]-live.a[1])>0.5;
+    if(ok){S.ink.push(live);pushUndo(before);persist();} live=null; }
+  draw();
+}
+cv.addEventListener("pointerup",endPtr); cv.addEventListener("pointercancel",endPtr);
+
+function segDist(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L2=dx*dx+dy*dy; let t=L2?((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L2:0; t=Math.max(0,Math.min(1,t)); return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy);}
+function eraseAt(px,py){
+  const c=toC(px,py), p=[c.x,c.y], tol=16/L.s;
+  for(let i=S.ink.length-1;i>=0;i--){const s=S.ink[i]; let d=Infinity;
+    if(s.kind==="pen"){ if(s.pts.length===1)d=Math.hypot(p[0]-s.pts[0][0],p[1]-s.pts[0][1]); for(let j=1;j<s.pts.length;j++)d=Math.min(d,segDist(p,s.pts[j-1],s.pts[j])); }
+    else d=segDist(p,s.a,s.b);
+    if(d<=tol){ S.ink.splice(i,1); draw(); return; } }
+}
+function select(id){
+  selected=id; const m=S.magnets.find(x=>x.id===id), inp=$("magLabel");
+  const can=m&&(m.type==="home"||m.type==="visitor"||m.type==="coach");
+  inp.disabled=!can; inp.value=can?m.label:"";
+  fillFov(); fillText(); sync();
+}
+function fillText(){
+  const t=selText(), g=$("txtGrp");
+  if(!t){g.hidden=true;return;}
+  g.hidden=false;
+  { const sel=$("txtSize"), p=ptOf(t);
+    [...sel.querySelectorAll("option[data-custom]")].forEach(o=>o.remove());
+    if(!FONT_PTS.includes(p)){ const o=document.createElement("option"); o.value=String(p); o.textContent=String(p); o.dataset.custom="1"; sel.insertBefore(o,[...sel.options].find(x=>+x.value>p)||null); }
+    sel.value=String(p); }
+  $("txtBg").setAttribute("aria-pressed",String(t.bg!==false));
+  $("txtWrap").setAttribute("aria-pressed",String(t.wrap!==false));
+  setPressed([["alL","left"],["alC","center"],["alR","right"]],t.align||"left");
+  document.querySelectorAll(".tsw").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.c===t.color)));
+}
+const POS={L:"Lead",C:"Center",T:"Trail"};
+/* crew titles: each official carries R, U1 or U2 independently of where they stand; the badge color still shows position */
+const TITLE_DEF={T:"R",L:"U1",C:"U2"};
+function titleOf(m){return m.crew||TITLE_DEF[m.id]||"U1";}
+function offText(m,st){ if(st.offLabel!=="crew")return m.label; const t=titleOf(m); return st.crew===2?(t==="R"?"R":"U"):t; }
+function setTitle(m,t){
+  if(S.crew===2){ const o=S.magnets.find(x=>x.type==="official"&&x!==m&&visible(x,S)); m.crew=t==="R"?"R":"U1"; if(o)o.crew=t==="R"?"U1":"R"; return; }
+  const other=S.magnets.find(x=>x.type==="official"&&x!==m&&titleOf(x)===t&&visible(x,S)); if(other)other.crew=titleOf(m); m.crew=t; }
+function fillFov(){
+  const m=S.magnets.find(x=>x.id===selected), g=$("fovGrp");
+  if(!m||m.type!=="official"){g.hidden=true;return;}
+  const f=fovOf(m,S); g.hidden=false; g.classList.toggle("off",!f.on);
+  $("fovName").textContent=(POS[m.id]||"Official")+" · "+(S.crew===2?(titleOf(m)==="R"?"R":"U"):titleOf(m));
+  const tt=titleOf(m); [["ttR","R"],["ttU1","U1"],["ttU2","U2"]].forEach(([id,v])=>$(id).setAttribute("aria-pressed",String(S.crew===2&&v!=="R"?tt!=="R"&&v==="U1":tt===v)));
+  $("ttU1").textContent=S.crew===2?"U":"U1"; $("ttU2").hidden=S.crew===2;
+  $("fovBtn").setAttribute("aria-pressed",String(f.on));
+  $("fovW").value=f.width; $("fovWv").textContent=f.width+"°";
+  $("fovL").value=f.len; $("fovLv").textContent=f.len+" ft";
+  document.querySelectorAll(".fsw").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.c===f.color)));
+}
+function selOfficial(){const m=S.magnets.find(x=>x.id===selected); return m&&m.type==="official"?m:null;}
+let labelBefore=null;
+$("magLabel").addEventListener("focus",()=>{labelBefore=snap();});
+$("magLabel").addEventListener("input",e=>{const m=S.magnets.find(x=>x.id===selected); if(!m)return; m.label=e.target.value.toUpperCase().slice(0,3); draw();});
+$("magLabel").addEventListener("change",()=>{ if(labelBefore&&labelBefore!==snap()){pushUndo(labelBefore);persist();} labelBefore=null; });
+
+/* ---------- controls ---------- */
+function act(fn){ const b=snap(); fn(); if(snap()!==b){pushUndo(b);persist();} sync(); resize(); }
+function setPressed(ids,on){ids.forEach(([id,v])=>$(id).setAttribute("aria-pressed",String(v===on)));}
+function sync(){
+  setPressed([["cHalf","half"],["cFull","full"]],S.court);
+  setPressed([["crew2",2],["crew3",3]],S.crew);
+  setPressed([["lblPos","pos"],["lblCrew","crew"]],S.offLabel==="crew"?"crew":"pos");
+  setPressed([["tMove","move"],["tPen","pen"],["tArrow","arrow"],["tErase","erase"]],tool);
+  $("pcaBtn").setAttribute("aria-pressed",String(S.pca));
+  $("flipX").setAttribute("aria-pressed",String(!!S.flipX));
+  $("tableBtn").setAttribute("aria-pressed",String(hasTable(S))); $("tableBtn").disabled=S.court!=="full";
+  $("benchSwap").hidden=!hasTable(S);
+  $("flipY").setAttribute("aria-pressed",String(!!S.flipY));
+  setPressed([["oAuto","auto"],["oSide","side"],["oUp","up"]],S.orient||"auto");
+  const offs=S.magnets.filter(m=>m.type==="official"&&visible(m,S));
+  $("fovAll").setAttribute("aria-pressed",String(offs.length>0&&offs.every(m=>m.fov&&m.fov.on)));
+  $("homeN").value=String(S.homeN??5); $("visN").value=String(S.visN??5);
+  $("ballBtn").setAttribute("aria-pressed",String(S.ball!==false)); $("coachN").value=String(S.coachN||0);
+  $("flipEnd").disabled=S.court==="half";
+  $("boardTitle").value=S.title||"";
+  cv.style.cursor=tool==="move"?"grab":"crosshair";
+  const so=selOfficial(), stx=selText();
+  $("hint").textContent= tool==="move"&&stx?"Tap the box to type · drag it to move · drag an edge or corner square to resize": tool==="move"&&so&&so.fov&&so.fov.on?"Drag the round handle to aim the cone and set its length": tool==="move"?"Drag magnets · tap a player to relabel · tap an official for vision": tool==="pen"?"Draw with your finger or mouse": tool==="erase"?"Tap or swipe over an arrow or line to erase it":"Drag to draw an arrow";
+}
+$("cHalf").onclick=()=>act(()=>{ if(S.court==="half")return; S.court="half";
+  if(S.end){ S.end=0; S.magnets.forEach(m=>{m.x=84-m.x; if(m.fov)m.fov.ang=Math.PI-m.fov.ang;}); S.ink.forEach(s=>{ if(s.pts)s.pts.forEach(p=>p[0]=84-p[0]); else {s.a[0]=84-s.a[0];s.b[0]=84-s.b[0];} }); }
+  S.magnets.forEach(m=>{ if(m.type==="coach"&&m.x>46.5){const p=coachSpot(S,m.team,+m.id.slice(2)); m.x=p.x; m.y=p.y;} if(m.x>46.5) m.x=46.5; if(m.y<-4.5) m.y=-4.5; }); });
+$("cFull").onclick=()=>act(()=>{ if(S.court==="full")return; S.court="full"; S.magnets.forEach(m=>{ if(m.type==="coach"&&m.y<0&&Math.abs(m.x-46.5)<0.01){const p=coachSpot(S,m.team,+m.id.slice(2)); m.x=p.x; m.y=p.y;} }); });
+$("tableBtn").onclick=()=>act(()=>{S.table=!S.table; const b=bounds(S); S.magnets.forEach(m=>{ if(m.y<b.y0+0.5)m.y=b.y0+0.5; }); });
+$("benchSwap").onclick=()=>act(()=>{S.benchSwap=!S.benchSwap; placeCoaches(S);});
+$("flipX").onclick=()=>act(()=>{S.flipX=!S.flipX;});
+$("flipY").onclick=()=>act(()=>{S.flipY=!S.flipY;});
+[["oAuto","auto"],["oSide","side"],["oUp","up"]].forEach(([id,o])=>$(id).onclick=()=>act(()=>{S.orient=o;}));
+$("crew2").onclick=()=>act(()=>{ if(S.crew===2)return; S.crew=2; placeCrew(S); });
+$("crew3").onclick=()=>act(()=>{ if(S.crew===3)return; S.crew=3; placeCrew(S); });
+$("lblPos").onclick=()=>act(()=>{S.offLabel="pos";});
+$("lblCrew").onclick=()=>act(()=>{S.offLabel="crew";});
+[["ttR","R"],["ttU1","U1"],["ttU2","U2"]].forEach(([id,v])=>$(id).onclick=()=>act(()=>{const m=selOfficial(); if(m){ if(S.crew===2&&v!=="R"&&titleOf(m)!=="R")return; setTitle(m,v); if(S.offLabel!=="crew")S.offLabel="crew"; } fillFov();}));
+$("pcaBtn").onclick=()=>act(()=>{S.pca=!S.pca;});
+$("flipSide").onclick=()=>act(()=>{S.lead=S.lead?0:1; placeCrew(S);});
+$("flipEnd").onclick=()=>act(()=>{S.end=S.end?0:1; placeCrew(S);});
+$("snapCrew").onclick=()=>act(()=>placeCrew(S));
+$("fovAll").onclick=()=>act(()=>{ const offs=S.magnets.filter(m=>m.type==="official"&&visible(m,S));
+  const on=!offs.every(m=>m.fov&&m.fov.on); offs.forEach(m=>{fovOf(m,S).on=on;}); fillFov(); });
+$("fovBtn").onclick=()=>act(()=>{const m=selOfficial(); if(m){const f=fovOf(m,S); f.on=!f.on;} fillFov();});
+$("fovAim").onclick=()=>act(()=>{const m=selOfficial(); if(m){fovOf(m,S).ang=aimAng(m,S);} fillFov();});
+document.querySelectorAll(".fsw").forEach(b=>b.onclick=()=>act(()=>{const m=selOfficial(); if(m)fovOf(m,S).color=b.dataset.c; fillFov();}));
+let sliderBefore=null;
+[["fovW","width"],["fovL","len"]].forEach(([id,key])=>{const el=$(id);
+  el.addEventListener("input",()=>{const m=selOfficial(); if(!m)return; if(sliderBefore===null)sliderBefore=snap(); fovOf(m,S)[key]=+el.value; fillFov(); draw();});
+  el.addEventListener("change",()=>{ if(sliderBefore!==null&&sliderBefore!==snap()){pushUndo(sliderBefore);persist();} sliderBefore=null; });});
+["homeN","visN"].forEach(id=>{const el=$(id); for(let i=0;i<=5;i++){const o=document.createElement("option");o.value=o.textContent=String(i);el.appendChild(o);}
+  el.onchange=()=>act(()=>{S[id]=+el.value; const m=S.magnets.find(x=>x.id===selected); if(m&&!visible(m,S))select(null);});});
+$("coachN").onchange=()=>act(()=>{S.coachN=+$("coachN").value; ensureCoaches(S); placeCoaches(S); const m=S.magnets.find(x=>x.id===selected); if(m&&!visible(m,S))select(null);});
+$("ballBtn").onclick=()=>act(()=>{S.ball=S.ball===false; if(selected==="ball"&&S.ball===false)select(null);});
+$("clearInk").onclick=()=>act(()=>{S.ink=[];});
+$("addText").onclick=()=>{
+  const b=snap(); if(!S.texts)S.texts=[];
+  const w=Math.min(18,(L.portrait?50:L.x1-L.x0)*.6);
+  const c=clampC(toC(L.ox+L.w/2-w*L.s/2,L.oy+L.h/2-1.6*L.s));
+  const t={id:"txt"+Date.now().toString(36),text:"",x:c.x,y:c.y,w,size:1.6,color:"#111111",bg:true};
+  if(editing)stopEdit();
+  S.texts.push(t); tool="move"; pushUndo(b); persist(); select(t.id); startEdit(t);
+};
+$("txtEd").addEventListener("input",e=>{const t=(S.texts||[]).find(x=>x.id===editing); if(!t)return; t.text=e.target.value.slice(0,400); draw();});
+$("txtEd").addEventListener("blur",()=>stopEdit());
+$("txtEd").addEventListener("keydown",e=>{ if(e.key==="Escape"){e.preventDefault(); $("txtEd").blur();} });
+// style buttons in the text panel don't take focus, so you can keep typing after changing color or alignment
+$("txtGrp").addEventListener("pointerdown",e=>{ if(editing&&e.target.closest("button"))e.preventDefault(); });
+FONT_PTS.forEach(p=>{const o=document.createElement("option"); o.value=o.textContent=String(p); $("txtSize").appendChild(o);});
+$("txtSize").addEventListener("change",()=>act(()=>{const t=selText(); if(t)t.size=+$("txtSize").value*PT_FT; fillText();}));
+document.querySelectorAll(".tsw").forEach(b=>b.onclick=()=>act(()=>{const t=selText(); if(t)t.color=b.dataset.c; fillText();}));
+$("txtBg").onclick=()=>act(()=>{const t=selText(); if(t)t.bg=t.bg===false; fillText();});
+$("txtWrap").onclick=()=>act(()=>{const t=selText(); if(t)t.wrap=t.wrap===false; fillText();});
+[["alL","left"],["alC","center"],["alR","right"]].forEach(([id,a])=>$(id).onclick=()=>act(()=>{const t=selText(); if(t)t.align=a; fillText();}));
+$("txtDel").onclick=()=>{ if(editing){ editing=null; edBefore=null; $("txtEd").hidden=true; } delText(); };
+const delText=()=>act(()=>{const t=selText(); if(t){S.texts.splice(S.texts.indexOf(t),1); select(null);} });
+$("resetBtn").onclick=()=>act(()=>{ const t=freshState(S); Object.keys(S).forEach(k=>delete S[k]); Object.assign(S,t); select(null); });
+$("undoBtn").onclick=()=>{ const s=undo.pop(); if(!s)return; redo.push(snap()); S=JSON.parse(s); histBtns(); select(null); persist(); sync(); resize(); toast("Undone"); };
+$("redoBtn").onclick=()=>{ const s=redo.pop(); if(!s)return; undo.push(snap()); S=JSON.parse(s); histBtns(); select(null); persist(); sync(); resize(); };
+[["tMove","move"],["tPen","pen"],["tArrow","arrow"],["tErase","erase"]].forEach(([id,t])=>$(id).onclick=()=>{tool=t; if(t!=="move")select(null); sync(); draw();});
+document.querySelectorAll(".sw").forEach(b=>b.onclick=()=>{color=b.dataset.c; document.querySelectorAll(".sw").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); if(tool==="move"){tool="pen";sync();}});
+$("boardTitle").addEventListener("input",e=>{S.title=e.target.value; persist();});
+document.addEventListener("keydown",e=>{ if(/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))return; const k=e.key.toLowerCase();
+  if((e.ctrlKey||e.metaKey)&&k==="z"){e.preventDefault(); (e.shiftKey?$("redoBtn"):$("undoBtn")).click();}
+  else if((e.ctrlKey||e.metaKey)&&k==="y"){e.preventDefault();$("redoBtn").click();} });
+
+/* ---------- save image ---------- */
+let toastT;
+function toast(msg){const t=$("toast"); t.textContent=msg; t.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>t.hidden=true,2600);}
+function exportCanvas(){
+  const view=L||makeLayout(1000,700,S,8);
+  const target=view.portrait?2000:2400;
+  const {x0,x1,y0,y1}=bounds(S), Lx=x1-x0, Ly=y1-y0;
+  const long=view.portrait?Lx:Ly, s=target/(view.portrait?Lx:Lx);
+  const pad=24, foot=74;
+  const W=Math.round((view.portrait?Ly:Lx)*s+pad*2), Hc=Math.round((view.portrait?Lx:Ly)*s+pad*2);
+  const out=document.createElement("canvas"); out.width=W; out.height=Hc+foot;
+  const c=out.getContext("2d");
+  const l={s,portrait:view.portrait,x0,x1,y0,y1,table:hasTable(S),swap:!!S.benchSwap,ox:pad,oy:pad,W,H:Hc+foot,w:(view.portrait?Ly:Lx)*s,h:(view.portrait?Lx:Ly)*s,fx:!!S.flipX,fy:!!S.flipY};
+  render(c,l,1,S,{bg:"#2f3946",minPx:0});
+  c.setTransform(1,0,0,1,0,0);
+  c.fillStyle="#1f2731"; c.fillRect(0,Hc,W,foot);
+  c.fillStyle="#ffffff"; c.textBaseline="middle"; c.textAlign="left";
+  c.font=`700 30px "Saira Condensed","Arial Narrow",sans-serif`;
+  c.fillText((S.title||"Pregame Board").slice(0,80),pad,Hc+foot/2);
+  c.textAlign="right"; c.fillStyle="#b8c2cd"; c.font=`500 22px "Barlow",sans-serif`;
+  const d=new Date().toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"});
+  c.fillText(`${S.crew}-person crew${S.pca?" · PCA shown":""} · ${d}`,W-pad,Hc+foot/2);
+  return out;
+}
+let dl=null;
+// file name = the board name typed at the top; blank -> pregame-board-YYYY-MM-DD (local date)
+function fileName(){
+  const d=new Date(), ymd=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  let n=(S.title||"").replace(/[\\/:*?"<>|\u0000-\u001f]+/g," ").replace(/\s+/g," ").trim().replace(/^\.+|\.+$/g,"").slice(0,100).trim();
+  if(n.toLowerCase().endsWith(".png")) n=n.slice(0,-4).trim();
+  return (n||"pregame-board-"+ymd)+".png";
+}
+function showFallback(out){ $("modalImg").src=out.toDataURL("image/png"); $("modal").hidden=false; }
+$("modalClose").onclick=()=>{$("modal").hidden=true;};
+$("saveBtn").onclick=()=>{
+  const out=exportCanvas();
+  const name=fileName();
+  if(!dl){
+    out.toBlob(blob=>{
+      if(!blob){showFallback(out);return;}
+      try{
+        const url=URL.createObjectURL(blob), a=document.createElement("a");
+        a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(()=>URL.revokeObjectURL(url),4000); toast("Image saved to your downloads");
+      }catch(e){ showFallback(out); }
+    },"image/png");
+    return;
+  }
+  out.toBlob(blob=>{
+    if(!blob){showFallback(out);return;}
+    dl.save({filename:name,data:blob}).then(r=>toast(r.status==="saved"?"Image saved":"Image sent"))
+      .catch(err=>{ const code=err&&err.code;
+        if(code==="declined") toast("Save cancelled");
+        else if(code==="rate_limited") toast("A save prompt is already open");
+        else showFallback(out); });
+  },"image/png");
+};
+
+sync(); select(null);
+document.fonts&&document.fonts.ready.then(draw);
+})();
+</script>
+</body>
+</html>
