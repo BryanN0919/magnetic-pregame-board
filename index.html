@@ -41,6 +41,8 @@
   --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px;
   --r-btn:6px; --r-seg:4px; --r-frame:14px; --r-tray:12px;
   --target:40px; --swatch:28px; --dur:120ms;
+  /* stacking scale: canvas < text editor < board notices; dialogs use the browser top layer */
+  --z-editor:10; --z-notice:20;
 }
 @media (pointer:coarse){ :root{ --target:44px; --swatch:36px; } }
 @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){
@@ -64,12 +66,13 @@ button,select,input,textarea{font-family:var(--font-body)}
   padding-left:max(var(--s4),env(safe-area-inset-left,0px));padding-right:max(var(--s4),env(safe-area-inset-right,0px));padding-block:var(--s3)}
 
 /* title strip: a name plate on the wall, left aligned, actions to the right */
-header{display:flex;align-items:center;gap:var(--s2) var(--s3);flex-wrap:wrap}
-.mark{font-family:var(--font-display);font-weight:800;font-size:var(--t-31);line-height:.9;letter-spacing:.005em;display:flex;align-items:center;gap:var(--s2);white-space:nowrap;color:var(--ink)}
+header{display:flex;align-items:center;gap:var(--s2) var(--s3);flex-wrap:wrap;position:relative}
+.save-note{position:absolute;right:0;top:calc(100% + 6px);margin:0;max-width:min(320px,100%);background:#000;color:#fff;font-size:var(--t-14);font-weight:700;line-height:1.35;padding:8px var(--s3);border-radius:var(--r-btn);text-wrap:pretty;z-index:var(--z-notice)}
+.mark{font-family:var(--font-display);font-weight:800;font-size:var(--t-31);line-height:.9;display:flex;align-items:center;gap:var(--s2);white-space:nowrap;color:var(--ink)}
 .stripes{width:20px;height:28px;border-radius:3px;background:repeating-linear-gradient(90deg,#000 0 4px,#fff 4px 8px);box-shadow:0 0 0 1.5px var(--mark-rim);flex:none}
 .title-in{flex:1 1 220px;min-width:0;font-size:var(--t-16);color:var(--ink);background:var(--surface);border:1px solid var(--edge);border-radius:var(--r-btn);padding:0 var(--s3);min-height:var(--target);box-sizing:border-box}
 .title-in::placeholder{color:var(--ink-2);opacity:1}
-.save{font-family:var(--font-display);font-weight:800;font-size:var(--t-20);letter-spacing:.02em;line-height:1;background:var(--on);color:var(--on-text);border:0;border-radius:var(--r-btn);padding:0 20px;min-height:var(--target);cursor:pointer}
+.save{font-family:var(--font-display);font-weight:800;font-size:var(--t-20);line-height:1;background:var(--on);color:var(--on-text);border:0;border-radius:var(--r-btn);padding:0 20px;min-height:var(--target);cursor:pointer}
 .save:hover{background:#2B2F33} :root[data-theme="dark"] .save:hover{background:#D9DEE2}
 @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .save:hover{background:#D9DEE2} }
 
@@ -126,7 +129,7 @@ canvas:focus-visible{outline:3px solid #000;outline-offset:-3px;box-shadow:inset
 .fsw,.tsw{width:var(--swatch);height:var(--swatch);border-radius:50%;border:2px solid var(--swatch-rim);box-shadow:0 0 0 1px var(--edge);cursor:pointer;padding:0}
 .sw{width:var(--swatch);height:var(--swatch);border-radius:50%;border:2px solid var(--swatch-rim);box-shadow:0 0 0 1px var(--edge);cursor:pointer;padding:0}
 .tsw[aria-pressed="true"],.fsw[aria-pressed="true"],.sw[aria-pressed="true"]{box-shadow:0 0 0 2px var(--on)}
-.txt-ed{position:absolute;margin:0;padding:0;border:0;outline:none;background:transparent;resize:none;overflow:hidden;font-family:var(--font-body);font-weight:700;caret-color:#000;z-index:2;overflow-wrap:break-word;word-break:break-word}
+.txt-ed{position:absolute;margin:0;padding:0;border:0;outline:none;background:transparent;resize:none;overflow:hidden;font-family:var(--font-body);font-weight:700;caret-color:#000;z-index:var(--z-editor);overflow-wrap:break-word;word-break:break-word}
 .txt-ed::placeholder{color:#5E676D}
 /* cone settings appear only once Field of vision is on */
 .fov-grp.off .fsw-row,.fov-grp.off .rng,.fov-grp.off #fovAim{display:none}
@@ -144,21 +147,27 @@ canvas:focus-visible{outline:3px solid #000;outline-offset:-3px;box-shadow:inset
 .hint{flex:1 1 260px;margin:0;font-size:13px;font-weight:500;line-height:1.4;color:var(--tray-muted);text-wrap:pretty}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
-.toast{position:absolute;left:50%;bottom:var(--s3);transform:translateX(-50%);display:flex;align-items:center;gap:var(--s3);max-width:calc(100% - 24px);background:#000;color:#fff;padding:8px 8px 8px var(--s4);border-radius:var(--r-btn);font-size:var(--t-14);font-weight:700;z-index:20;box-sizing:border-box}
+.toast{position:absolute;left:50%;bottom:var(--s3);transform:translateX(-50%);display:flex;align-items:center;gap:var(--s3);max-width:calc(100% - 24px);background:#000;color:#fff;padding:8px 8px 8px var(--s4);border-radius:var(--r-btn);font-size:var(--t-14);font-weight:700;z-index:var(--z-notice);box-sizing:border-box}
 .toast:not(:has(button)){padding:10px var(--s4)}
 .toast button{font:inherit;font-weight:700;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.7);border-radius:var(--r-seg);min-height:32px;padding:0 var(--s3);cursor:pointer}
 .toast button:hover{background:rgba(255,255,255,.15)}
 .toast button:focus-visible{outline-color:#fff}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;z-index:30;padding:20px max(var(--s4),env(safe-area-inset-right,0px)) 20px max(var(--s4),env(safe-area-inset-left,0px))}
+.modal{border:0;padding:0;background:transparent;color:var(--ink);max-width:min(900px,calc(100vw - 32px));max-height:calc(100dvh - 40px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow:auto}
+.modal::backdrop{background:rgba(0,0,0,.72)}
+.dlg-title{margin:0;font-family:var(--font-display);font-weight:800;font-size:var(--t-25);line-height:1.1;text-wrap:balance}
+.dlg-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:var(--s2)}
+.btn-danger{background:var(--on);color:var(--on-text);border-color:var(--on);font-weight:700}
+.btn-danger:hover:not(:disabled){background:#2B2F33;border-color:#2B2F33}
 .modal .card{background:var(--surface);color:var(--ink);border-radius:var(--r-tray);padding:var(--s5);max-width:min(900px,100%);max-height:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:var(--s3)}
-.modal img{max-height:65vh;object-fit:contain;border-radius:var(--r-seg);border:1px solid var(--edge)}
-.modal p{margin:0;font-size:var(--t-14);color:var(--ink-2)}
+.modal img{max-height:min(65dvh,700px);object-fit:contain;border-radius:var(--r-seg);border:1px solid var(--edge)}
+.modal p{margin:0;font-size:var(--t-14);color:var(--ink-2);text-wrap:pretty}
+.modal .dlg-title{color:var(--ink);font-size:var(--t-25)}
 
 @media (max-width:560px){
   .lbl{display:none}.mark span{display:none}
   .frame{padding:6px;border-radius:10px}
   /* the board keeps most of the height; the tray scrolls within itself */
-  .toolbar{margin:0 var(--s2);padding:var(--s2);gap:var(--s2);max-height:min(36vh,280px);overflow-y:auto;overscroll-behavior:contain;align-content:flex-start;
+  .toolbar{margin:0 var(--s2);padding:var(--s2);gap:var(--s2);max-height:min(36dvh,280px);overflow-y:auto;overscroll-behavior:contain;align-content:flex-start;
     scrollbar-width:thin;scrollbar-color:var(--edge) transparent}
   .seg button,.btn{padding:0 10px}
   /* one-row title strip: compact icon Undo/Redo, name field takes the rest */
@@ -186,9 +195,10 @@ canvas:focus-visible{outline:3px solid #000;outline-offset:-3px;box-shadow:inset
   <header>
     <div class="mark"><div class="stripes" aria-hidden="true"></div><span>Pregame Board</span></div>
     <input id="boardTitle" class="title-in" placeholder="Board name" aria-label="Board name, used as the saved image's file name and caption" title="Board name. Save image uses it as the file name.">
-    <button id="undoBtn" class="btn undo" disabled title="Undo last change (Ctrl/⌘+Z)"><svg class="ico" aria-hidden="true"><use href="#i-undo"/></svg><span class="btn-text">Undo</span></button>
-    <button id="redoBtn" class="btn undo" disabled title="Redo (Ctrl/⌘+Shift+Z)"><svg class="ico" aria-hidden="true"><use href="#i-redo"/></svg><span class="btn-text">Redo</span></button>
+    <button id="undoBtn" class="btn undo" disabled aria-label="Undo" title="Undo last change (Ctrl/⌘+Z)"><svg class="ico" aria-hidden="true"><use href="#i-undo"/></svg><span class="btn-text">Undo</span></button>
+    <button id="redoBtn" class="btn undo" disabled aria-label="Redo" title="Redo (Ctrl/⌘+Shift+Z)"><svg class="ico" aria-hidden="true"><use href="#i-redo"/></svg><span class="btn-text">Redo</span></button>
     <button id="saveBtn" class="save">Save image</button>
+    <p class="save-note" id="saveNote" role="status" hidden></p>
   </header>
 
   <div class="unit">
@@ -200,7 +210,7 @@ canvas:focus-visible{outline:3px solid #000;outline-offset:-3px;box-shadow:inset
         <div class="toast" id="toast" role="status" hidden></div>
       </div>
     </div>
-    <div class="toolbar tray" role="toolbar" aria-label="Board controls">
+    <div class="toolbar tray" role="group" aria-label="Board controls">
       <div class="status" id="statusRow">
         <div class="grp fov-grp" id="fovGrp" hidden><span class="obj-name" id="fovName">Official</span>
           <span class="cnt cnt-seg">Title <span class="seg" role="group" aria-label="Crew title for this official"><button id="ttR">R</button><button id="ttU1">U1</button><button id="ttU2">U2</button></span></span>
@@ -238,7 +248,7 @@ canvas:focus-visible{outline:3px solid #000;outline-offset:-3px;box-shadow:inset
           <button class="sw" data-c="#111111" style="background:#111111" aria-label="Black marker" aria-pressed="false"></button></div>
         <div class="grp"><span class="lbl">Edit</span>
           <button id="clearInk" class="btn">Erase ink</button>
-          <label class="cnt" for="magLabel">Label <input id="magLabel" class="lab-in" maxlength="3" disabled aria-label="Label for selected player or coach" placeholder="#"></label></div>
+          <label class="cnt" for="magLabel">Label <input id="magLabel" class="lab-in" maxlength="3" disabled aria-label="Label for selected player or coach" title="Select a player or coach on the board to rename it" placeholder="#"></label></div>
         <button id="setupBtn" class="btn setup-toggle" aria-expanded="true" aria-controls="setupPanel">Board setup<svg class="ico chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
       </div>
       <div class="setup" id="setupPanel">
@@ -270,13 +280,22 @@ canvas:focus-visible{outline:3px solid #000;outline-offset:-3px;box-shadow:inset
   </div>
 </div>
 
-<div class="modal" id="modal" hidden>
+<dialog class="modal" id="modal" aria-labelledby="modalTitle">
   <div class="card">
-    <img id="modalImg" alt="Board image">
-    <p>Press and hold the image (phone/tablet) or right-click it (computer) and choose Save Image.</p>
-    <button class="btn" id="modalClose">Close</button>
+    <p class="dlg-title" id="modalTitle">Save the board image</p>
+    <img id="modalImg" alt="The board as it will be saved">
+    <p>Press and hold the image (phone or tablet) or right-click it (computer), then choose Save Image.</p>
+    <button class="btn" id="modalClose" autofocus>Close</button>
   </div>
-</div>
+</dialog>
+<!-- 3. destructive actions confirm in an alert dialog (Undo stays available afterwards) -->
+<dialog class="modal" id="confirmDlg" role="alertdialog" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+  <form class="card" method="dialog">
+    <p class="dlg-title" id="confirmTitle">Reset the board?</p>
+    <p id="confirmText">Every magnet goes back to its starting spot and your drawings and notes are cleared. You can undo this.</p>
+    <div class="dlg-actions"><button class="btn" value="cancel" autofocus>Cancel</button><button class="btn btn-danger" value="ok" id="confirmOk">Reset board</button></div>
+  </form>
+</dialog>
 
 <script>
 (function(){
@@ -834,7 +853,9 @@ let sliderBefore=null;
   el.onchange=()=>act(()=>{S[id]=+el.value; const m=S.magnets.find(x=>x.id===selected); if(m&&!visible(m,S))select(null);});});
 $("coachN").onchange=()=>act(()=>{S.coachN=+$("coachN").value; ensureCoaches(S); placeCoaches(S); const m=S.magnets.find(x=>x.id===selected); if(m&&!visible(m,S))select(null);});
 $("ballBtn").onclick=()=>act(()=>{S.ball=S.ball===false; if(selected==="ball"&&S.ball===false)select(null);});
-$("clearInk").onclick=()=>{ const had=S.ink.length; act(()=>{S.ink=[];}); if(had) toast("Ink erased",{undo:true}); else toast("No ink to erase"); };
+$("clearInk").onclick=()=>{ if(!S.ink.length){ toast("No ink to erase. Choose Pen or Arrow to draw."); return; }
+  confirmThen("Erase all ink?","Every pen line and arrow on the board is removed. Magnets and notes stay. You can undo this.","Erase ink",
+    ()=>{ act(()=>{S.ink=[];}); toast("Ink erased",{undo:true}); }); };
 $("addText").onclick=()=>{
   const b=snap(); if(!S.texts)S.texts=[];
   const w=Math.min(18,(L.portrait?50:L.x1-L.x0)*.6);
@@ -856,7 +877,8 @@ $("txtWrap").onclick=()=>act(()=>{const t=selText(); if(t)t.wrap=t.wrap===false;
 [["alL","left"],["alC","center"],["alR","right"]].forEach(([id,a])=>$(id).onclick=()=>act(()=>{const t=selText(); if(t)t.align=a; fillText();}));
 $("txtDel").onclick=()=>{ if(editing){ editing=null; edBefore=null; $("txtEd").hidden=true; } delText(); };
 const delText=()=>act(()=>{const t=selText(); if(t){S.texts.splice(S.texts.indexOf(t),1); select(null);} });
-$("resetBtn").onclick=()=>{ act(()=>{ const t=freshState(S); Object.keys(S).forEach(k=>delete S[k]); Object.assign(S,t); select(null); }); toast("Board reset",{undo:true}); };
+$("resetBtn").onclick=()=>confirmThen("Reset the board?","Every magnet goes back to its starting spot and your drawings and notes are cleared. You can undo this.","Reset board",
+  ()=>{ act(()=>{ const t=freshState(S); Object.keys(S).forEach(k=>delete S[k]); Object.assign(S,t); select(null); }); toast("Board reset",{undo:true}); });
 /* Board setup: open by default on wide screens, closed on phones; remembered per viewer */
 (function(){
   const btn=$("setupBtn"), panel=$("setupPanel");
@@ -967,8 +989,16 @@ function fileName(){
   if(n.toLowerCase().endsWith(".png")) n=n.slice(0,-4).trim();
   return (n||"pregame-board-"+ymd)+".png";
 }
-function showFallback(out){ $("modalImg").src=out.toDataURL("image/png"); $("modal").hidden=false; }
-$("modalClose").onclick=()=>{$("modal").hidden=true;};
+let saveT;
+function noteSave(msg){ const n=$("saveNote"); n.textContent=msg; n.hidden=false; clearTimeout(saveT); saveT=setTimeout(()=>n.hidden=true,3500); }
+function showFallback(out){ $("modalImg").src=out.toDataURL("image/png"); const d=$("modal"); if(d.showModal) d.showModal(); else d.setAttribute("open",""); }
+$("modalClose").onclick=()=>{ const d=$("modal"); if(d.close) d.close(); else d.removeAttribute("open"); };
+/* confirm a destructive action with the alert dialog; run fn only on the explicit confirm button */
+function confirmThen(title,text,okLabel,fn){
+  const d=$("confirmDlg"); $("confirmTitle").textContent=title; $("confirmText").textContent=text; $("confirmOk").textContent=okLabel;
+  if(!d.showModal){ fn(); return; }
+  d.returnValue=""; d.onclose=()=>{ d.onclose=null; if(d.returnValue==="ok") fn(); }; d.showModal();
+}
 $("saveBtn").onclick=()=>{
   const out=exportCanvas();
   const name=fileName();
@@ -978,17 +1008,17 @@ $("saveBtn").onclick=()=>{
       try{
         const url=URL.createObjectURL(blob), a=document.createElement("a");
         a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(()=>URL.revokeObjectURL(url),4000); toast("Image saved to your downloads");
+        setTimeout(()=>URL.revokeObjectURL(url),4000); noteSave("Image saved to your downloads");
       }catch(e){ showFallback(out); }
     },"image/png");
     return;
   }
   out.toBlob(blob=>{
     if(!blob){showFallback(out);return;}
-    dl.save({filename:name,data:blob}).then(r=>toast(r.status==="saved"?"Image saved":"Image sent"))
+    dl.save({filename:name,data:blob}).then(r=>noteSave(r.status==="saved"?"Image saved":"Image sent"))
       .catch(err=>{ const code=err&&err.code;
-        if(code==="declined") toast("Save cancelled");
-        else if(code==="rate_limited") toast("A save prompt is already open");
+        if(code==="declined") noteSave("Save cancelled");
+        else if(code==="rate_limited") noteSave("A save prompt is already open. Finish or close it first.");
         else showFallback(out); });
   },"image/png");
 };

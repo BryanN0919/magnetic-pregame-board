@@ -148,6 +148,9 @@ These are the board's "chart" series. They carry meaning and never change.
 | **Icons** | Drawn inline SVG on a 20px grid: 1.75 stroke, round caps, `currentColor`, shown at 18px beside the label. One icon per meaning: undo, redo, flip left/right, flip top/bottom, swap benches, switch Lead side, disclosure chevron. No Unicode glyphs stand in for icons. |
 | **Disabled control** | 45% opacity, and its tooltip says why ("Full court only…"). |
 | **Toast** | A black chip with white bold text at the bottom center of the board, announced as a status. Its wording matches the action ("Image saved…", "Undone", "Redone"). After Reset board or Erase ink it carries an **Undo** button and stays for 6 seconds. |
+| **Alert dialog** | Native `<dialog role="alertdialog">` for destructive actions (Reset board, Erase ink). Big Shoulders 800 title at 25px, one plain sentence saying what happens and that it can be undone, **Cancel** focused first, and a black confirm button named for the action. Escape cancels. |
+| **Save note** | Save outcomes ("Image saved…", "Save cancelled") appear as a black chip directly under the Save button, outside the layout flow, so feedback sits where the action happened. |
+| **Stacking** | A fixed scale: canvas, then `--z-editor` (10) for the in-place text editor, then `--z-notice` (20) for notices. Dialogs use the browser's top layer, never a z-index. |
 | **Focus** | A 2px black ring with a 2px offset (white in dark mode). The board itself shows a black 3px outline inside a white 6px band. |
 | **Saved-image caption** | A black band. The title is in Big Shoulders 800 at 36px. The details are in Atkinson 500 at 22px, written as a comma list ("3-person crew, coverage shown, Nov 29, 2026"). |
 
@@ -194,7 +197,8 @@ These are the board's "chart" series. They carry meaning and never change.
 - ❌ Greyed-out controls that look broken. Hide settings until the feature they belong to is on.
 - ❌ Hover-only information, controls under 40px, or controls less than 8px apart.
 - ❌ Dragging as the only way to move or remove something.
-- ❌ Destructive actions that can't be undone, modals on open, or anything that needs an account.
+- ❌ Destructive actions that run without an alert dialog or can't be undone, modals on open, or anything that needs an account.
+- ❌ Hand-built overlays for dialogs (use native `<dialog>`), `role="toolbar"` without its arrow-key behavior, `vh` for heights (use `dvh`), and arbitrary z-index values.
 
 ---
 

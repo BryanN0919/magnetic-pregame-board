@@ -56,7 +56,7 @@ The controls sit in the tray under the board, ordered by how often you use them:
 - **Tools and Edit**: always visible.
 - **Board setup**: the court, crew, coverage and player settings, plus **Reset board**. Open and close it with the **Board setup** button. It starts open on wide screens and closed on phones, and the board remembers your choice.
 
-After **Reset board** or **Erase ink**, a notice at the bottom of the board offers **Undo**.
+**Reset board** and **Erase ink** ask you to confirm first. Press Escape or Cancel to keep the board. After you confirm, a notice at the bottom of the board offers **Undo**.
 
 ### Saving and editing
 - **Save image** saves the board as a PNG. The file is named after the board name entered at the top. If the name is blank, the file is named `pregame-board-YYYY-MM-DD.png`. The board name and the crew details are printed along the bottom of the image.
