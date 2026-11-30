@@ -40,6 +40,19 @@ It works on computers, tablets and phones. Everything runs in the browser: there
 - **Undo / Redo** work for every change. On a computer, use Ctrl+Z / ⌘+Z to undo, and Ctrl+Y or Shift+Ctrl+Z / Shift+⌘+Z to redo.
 - **Autosave:** each device remembers its last board in the browser.
 
+## Design system
+
+The look of the app is defined in [`design-system/magnetic-pregame-board/MASTER.md`](design-system/magnetic-pregame-board/MASTER.md). It was generated with the [ui-ux-pro-max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) skill and then adapted for this app. It covers:
+
+- **Style:** Flat Design. The controls are flat, and only the magnets have depth.
+- **Colors:** exact hex codes for the interface (light and dark), the court, and the PCA, team and marker colors.
+- **Typography:** Barlow Condensed for headings and Atkinson Hyperlegible Next for body text, numbers and anything 14px or smaller.
+- **Layout:** the spacing scale, corner radii, and minimum touch-target sizes.
+- **Components:** button and panel styles, plus the color rules that keep coverage colors readable.
+- **Anti-patterns:** a list of things to avoid in this type of app.
+
+`tokens.css` beside it holds the same values as CSS variables. The skill's unedited output is kept as `generated-baseline.md` for reference.
+
 ## Files
 
 | File | Purpose |
@@ -48,7 +61,7 @@ It works on computers, tablets and phones. Everything runs in the browser: there
 | `favicon.svg` | The striped referee icon shown in the browser tab. |
 | `apple-touch-icon.png` | The icon used when someone adds the board to a phone or tablet home screen. |
 
-The only outside request is for two Google Fonts (Saira Condensed and Barlow). If those fonts can't load, the board falls back to the device's system fonts.
+The only outside request is for two Google Fonts: **Barlow Condensed** for headings and **Atkinson Hyperlegible Next** for everything else, including every number. If those fonts can't load, the board falls back to the device's system fonts.
 
 ## Running it locally
 
